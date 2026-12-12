@@ -1,0 +1,1297 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head><meta charset="UTF-8"><!-- hexo injector head_begin start --><style type="text/css">.douban-card-block {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    max-height: 400px;
+}
+
+.douban-card {
+    display: flex;
+    margin: 30px 10px;
+    padding: 15px;
+    border-radius: 15px;
+    position: relative;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    color: antiquewhite;
+    text-decoration: none;
+}
+
+.douban-card:hover {
+    text-decoration: none;
+}
+
+.douban-card-bgimg {
+    position: absolute;
+    width: 115%;
+    height: 115%;
+    filter: blur(15px) brightness(0.6);
+    background-size: 100%;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+.douban-card-img {
+    position: relative;
+    height: 130px;
+    width: 80px;
+    background-size: 100%;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+.douban-card-left:hover .douban-card-img {
+    filter: blur(5px) brightness(0.6);
+    transform: perspective(800px) rotateX(180deg);
+}
+
+.douban-card-left .douban-card-img {
+    transition: all 500ms ease;
+}
+
+.douban-card-left {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.douban-card-left .douban-card-status {
+    height: 130px;
+    width: 80px;
+    text-align: center;
+    font-weight: bold;
+    position: absolute;
+    left: 0;
+    top: 30%;
+    transform: rotateX(180deg);
+    backface-visibility: hidden;
+    transition: all 500ms ease;
+}
+
+.douban-card-left:hover .douban-card-status {
+    transform: perspective(800px) rotateX(0deg);
+}
+
+.douban-card-right {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    margin-left: 12px;
+    font-size: 16px;
+    font-family: "Courier New", Courier, monospace;
+    line-height: 1.3;
+    color: antiquewhite;
+}
+
+.douban-card-item {
+    margin-top: 4px;
+}
+</style><link rel="preconnect" href="https://img.willmo.top">
+<link rel="preconnect" href="https://lib.baomitu.com">
+<link rel="preconnect" href="https://v1.hitokoto.cn"><!-- hexo injector head_begin end -->
+  
+  <link rel="apple-touch-icon" sizes="76x76" href="https://img.willmo.top/img/favicon.png">
+  <link rel="icon" href="https://img.willmo.top/img/favicon.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="WillMo">
+  <meta name="keywords" content="WillMo,个人博客,计算机基础,数据结构,操作系统,计算机网络,Java,后端开发">
+  
+    <meta name="description" content="旨在以较低学习成本构建一个 Agent 智能体，了解智能体的基本架构。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Agent构成：从最小循环到多智能体协作的十六步演进">
+<meta property="og:url" content="https://blog.willmo.top/posts/Composition_of_Agent/index.html">
+<meta property="og:site_name" content="WillMo">
+<meta property="og:description" content="旨在以较低学习成本构建一个 Agent 智能体，了解智能体的基本架构。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://img.willmo.top/docs/1796540844.png">
+<meta property="article:published_time" content="2026-12-06T06:47:48.130Z">
+<meta property="article:modified_time" content="2026-12-07T02:41:50.268Z">
+<meta property="article:author" content="WillMo">
+<meta property="article:tag" content="Agent">
+<meta property="article:tag" content="LLM">
+<meta property="article:tag" content="mini-claude-code">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://img.willmo.top/docs/1796540844.png">
+  
+  
+  
+  <title>Agent构成：从最小循环到多智能体协作的十六步演进 - WillMo</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="/css/iconfont-theme.css">
+
+
+
+<link rel="stylesheet" href="/css/iconfont-social.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+  
+<link rel="stylesheet" href="/css/fluid-extension.css">
+<link rel="stylesheet" href="/css/custom.css">
+<link rel="stylesheet" href="/css/photos.css">
+<link rel="stylesheet" href="/css/circle.css">
+<link rel="stylesheet" href="/css/series.css">
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"blog.willmo.top","root":"/","version":"1.9.3","typing":{"enable":true,"typeSpeed":80,"cursorChar":"_","loop":true,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""],"_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":null,"gtag":null,"tencent":{"sid":null,"cid":null},"woyaola":null,"cnzz":null,"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false}},"search_path":"/local-search.xml"};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+
+  
+<!-- hexo injector head_end start --><link rel="alternate" type="application/atom+xml" title="WillMo" href="/atom.xml" /><!-- hexo injector head_end end --><meta name="generator" content="Hexo 6.2.0">
+<style>.github-emoji { position: relative; display: inline-block; width: 1.2em; min-height: 1.2em; overflow: hidden; vertical-align: top; color: transparent; }  .github-emoji > span { position: relative; z-index: 10; }  .github-emoji img, .github-emoji .fancybox { margin: 0 !important; padding: 0 !important; border: none !important; outline: none !important; text-decoration: none !important; user-select: none !important; cursor: auto !important; }  .github-emoji img { height: 1.2em !important; width: 1.2em !important; position: absolute !important; left: 50% !important; top: 50% !important; transform: translate(-50%, -50%) !important; user-select: none !important; cursor: auto !important; } .github-emoji-fallback { color: inherit; } .github-emoji-fallback img { opacity: 0 !important; }</style>
+<link rel="preload" as="image" href="https://img.willmo.top/docs/1796540844.png"></head>
+
+
+<body><!-- hexo injector body_begin start --><div id="web_bg"></div><!-- hexo injector body_begin end -->
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>WillMo&#39;s Blog</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="animated-icon"><span></span><span></span><span></span></span>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/">
+                <i class="iconfont icon-home-fill"></i>
+                博客
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/">
+                <i class="iconfont icon-archive-fill"></i>
+                归档
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/">
+                <i class="iconfont icon-category-fill"></i>
+                分类
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/">
+                <i class="iconfont icon-tags-fill"></i>
+                标签
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/">
+                <i class="iconfont icon-user-fill"></i>
+                关于
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/links/">
+                <i class="iconfont icon-link-fill"></i>
+                友链
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/circle/">
+                <i class="iconfont icon-friends"></i>
+                朋友圈
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/book/">
+                <i class="iconfont icon-books"></i>
+                书单
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/photos/">
+                <i class="iconfont icon-image"></i>
+                相册
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/atom.xml">
+                <i class="iconfont icon-rss"></i>
+                RSS
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" target="_blank" rel="noopener" href="https://www.foreverblog.cn/go.html">
+                <i class="iconfont icon-users"></i>
+                开往
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              &nbsp;<i class="iconfont icon-search"></i>&nbsp;
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">&nbsp;<i
+                class="iconfont icon-dark" id="color-toggle-icon"></i>&nbsp;</a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+  
+
+<div id="banner" class="banner" data-parallax="true"
+     style="background: url('https://img.willmo.top/docs/1796540844.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="Agent构成：从最小循环到多智能体协作的十六步演进"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-06 06:47">
+          2026年12月6日 早上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          31k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          259 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <!-- SEO header -->
+            <h1 style="display: none">Agent构成：从最小循环到多智能体协作的十六步演进</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <h1 id="Agent的构成"><a href="#Agent的构成" class="headerlink" title="Agent的构成"></a>Agent的构成</h1><blockquote>
+<p><strong>本文是 mini-claude-code 仓库的阅读笔记，旨在以较低成本构建一个 Agent 智能体。</strong></p>
+</blockquote>
+<h2 id="十六步能力导航"><a href="#十六步能力导航" class="headerlink" title="十六步能力导航"></a>十六步能力导航</h2><p><strong>16 步大致可以分为四个阶段：</strong></p>
+<table>
+<thead>
+<tr>
+<th><strong>阶段</strong></th>
+<th><strong>章节</strong></th>
+<th><strong>核心能力</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>基础骨架</strong></td>
+<td><strong>S1–S4</strong></td>
+<td><strong>ReAct 循环、工具注册、权限拦截、Hook 解耦</strong></td>
+</tr>
+<tr>
+<td><strong>单体增强</strong></td>
+<td><strong>S5–S9</strong></td>
+<td><strong>Todo 记忆、子 Agent、Skill 加载、上下文压缩、持久记忆</strong></td>
+</tr>
+<tr>
+<td><strong>任务与并发</strong></td>
+<td><strong>S10–S15</strong></td>
+<td><strong>任务系统、后台执行、定时调度、多 Agent 协作、通信协议、自主性</strong></td>
+</tr>
+<tr>
+<td><strong>生态扩展</strong></td>
+<td><strong>S16</strong></td>
+<td><strong>MCP 插件动态接入外部工具</strong></td>
+</tr>
+</tbody></table>
+<p><strong>从只有一个 bash 工具的最小循环开始，每一章解决上一章暴露出来的实际问题。这是一条”遇到问题 → 抽象接口 → 解耦扩展”的演进路径。</strong></p>
+<h2 id="整体架构"><a href="#整体架构" class="headerlink" title="整体架构"></a>整体架构</h2><p><img src="https://img.willmo.top/docs/1796539548.png" srcset="/img/loading.gif" data-lazyload alt="Agent架构"></p>
+<h2 id="S1：最小的-Agent"><a href="#S1：最小的-Agent" class="headerlink" title="S1：最小的 Agent"></a>S1：最小的 Agent</h2><p><strong>一个 Bash 工具 + 一个 ReAct 循环 = 最小 Agent</strong></p>
+<p><strong>流程设计大概是：</strong></p>
+<ul>
+<li><strong>把用户输入追加到 history（history 由外部 demo 管理，支持连续对话）</strong></li>
+<li><strong>调用</strong> <code>LlmClient.chat()</code>，带上历史消息和工具定义</li>
+<li><strong>模型返回</strong> <code>tool_use</code>（通过 <code>stop_reason == "tool_use"</code> 判断）→ 按名称从内部 <code>Map&lt;String, Tool&gt;</code> 找到工具执行 → 结果包装成 <code>tool_result</code> 追加到 history → 回到步骤 2</li>
+<li><strong>模型返回其他</strong> <code>stop_reason</code>（如 <code>end_turn</code>）→ 循环结束，返回 <code>AssistantMessage</code></li>
+</ul>
+<p><strong>代码是：</strong></p>
+<figure class="highlight reasonml"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br></pre></td><td class="code"><pre><code class="hljs reasonml">public AssistantMessage run(List&lt;Message&gt; messages) {<br>    <span class="hljs-keyword">for</span> (<span class="hljs-built_in">int</span> turn = <span class="hljs-number">0</span>; turn &lt; <span class="hljs-number">20</span>; turn++) {<br>        <span class="hljs-comment">// 一轮 Agent 循环：LLM -&gt; tool_use -&gt; tool_result -&gt; 下一轮 LLM</span><br>        AssistantMessage response = llmClient.chat(messages, tool<span class="hljs-constructor">Definitions()</span>);<br>        listener.on<span class="hljs-constructor">AssistantMessage(<span class="hljs-params">response</span>)</span>;<br>        messages.add(<span class="hljs-module-access"><span class="hljs-module"><span class="hljs-identifier">Message</span>.</span></span>assistant(response.get<span class="hljs-constructor">Content()</span>));<br><br>        <span class="hljs-comment">// 执行模型中请求的工具调用</span><br>        List&lt;ToolResultBlock&gt; toolResults = execute<span class="hljs-constructor">ToolUses(<span class="hljs-params">response</span>)</span>;<br>        <span class="hljs-keyword">if</span> (!<span class="hljs-string">"tool_use"</span>.equals(response.get<span class="hljs-constructor">StopReason()</span>)<span class="hljs-operator"> || </span>toolResults.is<span class="hljs-constructor">Empty()</span>) {<br>            listener.on<span class="hljs-constructor">Stop(<span class="hljs-params">response</span>)</span>;<br>            return response;<br>        }<br><br>        <span class="hljs-comment">// tool_result 以 user role 回传，这是 Anthropic Messages 协议要求</span><br>        messages.add(<span class="hljs-module-access"><span class="hljs-module"><span class="hljs-identifier">Message</span>.</span></span>tool<span class="hljs-constructor">Results(<span class="hljs-params">toolResults</span>)</span>);<br>    }<br>    throw <span class="hljs-keyword">new</span> <span class="hljs-constructor">IllegalStateException(<span class="hljs-string">"Agent loop reached max turns"</span>)</span>;<br>}<br><br><span class="hljs-keyword">private</span> ToolResult execute<span class="hljs-constructor">Tool(ToolUseBlock <span class="hljs-params">toolUse</span>)</span> {<br>    Tool tool = tools.get(toolUse.get<span class="hljs-constructor">Name()</span>);  <span class="hljs-comment">// S1：内部 Map dispatch，S2 会抽出 ToolRegistry</span><br>    <span class="hljs-keyword">if</span> (tool<span class="hljs-operator"> == </span>null) {<br>        return <span class="hljs-keyword">new</span> <span class="hljs-constructor">ToolResult(<span class="hljs-string">"Unknown tool: "</span> + <span class="hljs-params">toolUse</span>.<span class="hljs-params">getName</span>()</span>);<br>    }<br>    return tool.execute(toolUse.get<span class="hljs-constructor">Input()</span>);<br>}<br></code></pre></td></tr></tbody></table></figure>
+
+<p><strong>但是这么做有一个很明显的问题，那就是如果需要添加新的工具有需要改AgentLoop，加越多改越多，所以我们更希望能够设计一个ToolRegistry来满足工具的注册和管理需求。</strong></p>
+<h2 id="S2：ToolRegistry"><a href="#S2：ToolRegistry" class="headerlink" title="S2：ToolRegistry"></a>S2：ToolRegistry</h2><p><strong>引入</strong> <code>ToolRegistry</code> 作为工具注册中心。加新工具只需实现 <code>Tool</code> 接口 + <code>registry.register()</code>，循环只负责按名字查找，不再关心工具是怎么来的。</p>
+<p><strong>我们说过Map&lt;String, Tool&gt;，也就是映射实例：</strong></p>
+<figure class="highlight clean"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs clean"><span class="hljs-string">"bash"</span>    -&gt; BashTool 实例<br><span class="hljs-string">"weather"</span> -&gt; WeatherTool 实例<br><span class="hljs-string">"read"</span>    -&gt; ReadFileTool 实例<br></code></pre></td></tr></tbody></table></figure>
+
+<p><strong>循环不变，我们只改变工具的调用：</strong></p>
+<figure class="highlight typescript"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><code class="hljs typescript"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">ToolRegistry</span> {<br>    <span class="hljs-keyword">private</span> final <span class="hljs-title class_">Map</span>&lt;<span class="hljs-title class_">String</span>, <span class="hljs-title class_">Tool</span>&gt; tools = <span class="hljs-keyword">new</span> <span class="hljs-title class_">LinkedHashMap</span>&lt;&gt;();<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-title class_">ToolRegistry</span> <span class="hljs-title function_">register</span>(<span class="hljs-params">Tool tool</span>) {<br>        tools.<span class="hljs-title function_">put</span>(tool.<span class="hljs-title function_">getDefinition</span>().<span class="hljs-title function_">getName</span>(), tool);<br>        <span class="hljs-keyword">return</span> <span class="hljs-variable language_">this</span>;<br>    }<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-title class_">Tool</span> <span class="hljs-title function_">find</span>(<span class="hljs-params"><span class="hljs-built_in">String</span> name</span>) {<br>        <span class="hljs-keyword">return</span> tools.<span class="hljs-title function_">get</span>(name);<br>    }<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-title class_">List</span>&lt;<span class="hljs-title class_">ToolDefinition</span>&gt; <span class="hljs-title function_">definitions</span>(<span class="hljs-params"></span>) {<br>        <span class="hljs-title class_">List</span>&lt;<span class="hljs-title class_">ToolDefinition</span>&gt; definitions = <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayList</span>&lt;&gt;();<br>        <span class="hljs-keyword">for</span> (<span class="hljs-title class_">Tool</span> tool : tools.<span class="hljs-title function_">values</span>()) {<br>            definitions.<span class="hljs-title function_">add</span>(tool.<span class="hljs-title function_">getDefinition</span>());<br>        }<br>        <span class="hljs-keyword">return</span> definitions;<br>    }<br>}<br></code></pre></td></tr></tbody></table></figure>
+
+<p><strong>LLM是一个概率性的东西，在任何情况下都不应该绝对信任，所以我们需要设置路径安全来确保其不会逃逸出工作目录。</strong></p>
+<figure class="highlight reasonml"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><code class="hljs reasonml">public <span class="hljs-keyword">class</span> PathGuard {<br>    <span class="hljs-keyword">private</span> final File workdir;<br><br>    public File resolve(String path) throws IOException {<br>        File target = <span class="hljs-keyword">new</span> <span class="hljs-constructor">File(<span class="hljs-params">workdir</span>, <span class="hljs-params">path</span>)</span>.get<span class="hljs-constructor">CanonicalFile()</span>;<br>        <span class="hljs-keyword">if</span> (!target.<span class="hljs-keyword">to</span><span class="hljs-constructor">Path()</span>.starts<span class="hljs-constructor">With(<span class="hljs-params">workdir</span>.<span class="hljs-params">getCanonicalFile</span>()</span>.<span class="hljs-keyword">to</span><span class="hljs-constructor">Path()</span>)) {<br>            throw <span class="hljs-keyword">new</span> <span class="hljs-constructor">IOException(<span class="hljs-string">"Path escapes workspace: "</span> + <span class="hljs-params">path</span>)</span>;<br>        }<br>        return target;<br>    }<br>}<br></code></pre></td></tr></tbody></table></figure>
+
+<p><strong>同样地执行中也需要嵌入</strong> <code>PathGuard</code>。</p>
+<figure class="highlight pgsql"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><code class="hljs pgsql"><span class="hljs-built_in">public</span> ToolResult <span class="hljs-keyword">execute</span>(JSONObject <span class="hljs-keyword">input</span>) {<br>    String <span class="hljs-type">path</span> = <span class="hljs-keyword">input</span>.getString("path");<br>    <span class="hljs-keyword">if</span> (<span class="hljs-type">path</span> == <span class="hljs-keyword">null</span> || <span class="hljs-type">path</span>.isBlank()) {<br>        <span class="hljs-keyword">return</span> <span class="hljs-built_in">new</span> ToolResult("Error: No path provided");<br>    }<br>    try {<br>        File target = pathGuard.resolve(<span class="hljs-type">path</span>);<br>        <span class="hljs-type">Integer</span> <span class="hljs-keyword">limit</span> = <span class="hljs-keyword">input</span>.getInteger("limit");<br>        List&lt;String&gt; lines = Files.readAllLines(target.toPath(), StandardCharsets.UTF_8);<br>        <span class="hljs-keyword">if</span> (<span class="hljs-keyword">limit</span> != <span class="hljs-keyword">null</span> &amp;&amp; <span class="hljs-keyword">limit</span> &gt; <span class="hljs-number">0</span> &amp;&amp; <span class="hljs-keyword">limit</span> &lt; lines.size()) {<br>            List&lt;String&gt; limited = <span class="hljs-built_in">new</span> ArrayList&lt;&gt;(lines.subList(<span class="hljs-number">0</span>, <span class="hljs-keyword">limit</span>));<br>            limited.<span class="hljs-keyword">add</span>("... (" + (lines.size() - <span class="hljs-keyword">limit</span>) + " more lines)");<br>            lines = limited;<br>        }<br>        <span class="hljs-keyword">return</span> <span class="hljs-built_in">new</span> ToolResult(String.<span class="hljs-keyword">join</span>("\n", lines));<br>    } catch (IOException e) {<br>        <span class="hljs-keyword">return</span> <span class="hljs-built_in">new</span> ToolResult("Error: " + e.getMessage());<br>    }<br>}<br></code></pre></td></tr></tbody></table></figure>
+
+<h2 id="S3：权限"><a href="#S3：权限" class="headerlink" title="S3：权限"></a>S3：权限</h2><p><strong>PathGuard 管的是</strong> <code>read_file / write_file</code> 这类文件工具的路径安全，但 bash 能做的事远不止文件操作——<code>rm -rf</code>、<code>shutdown</code>、<code>mkfs</code> 都可以一键执行。LLM 是概率性的东西，任何情况下都不应该绝对信任，所以我们需要一个通用的权限阀门，对高风险操作做分级拦截。</p>
+<p><strong>对指令设置三层拦截：</strong></p>
+<ul>
+<li><strong>硬拦截:</strong><code>rm -rf </code></li>
+<li><strong>规则匹配：仅允许白名单内的指令</strong></li>
+<li><strong>用户确认：部分命令疑似需要用户确认</strong></li>
+</ul>
+<p><strong>首先应该在工具层做一个分流：</strong></p>
+<figure class="highlight stylus"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs stylus">PermissionManager<span class="hljs-selector-class">.check</span>(toolUse)<br>  ├─ tool == <span class="hljs-string">"bash"</span>       → <span class="hljs-built_in">checkBash</span>(): deny list → ask patterns → allow<br>  ├─ tool == <span class="hljs-string">"write_file"</span> → <span class="hljs-built_in">checkFileWrite</span>(): canonical path 越界检查<br>  │   或 <span class="hljs-string">"edit_file"</span><br>  └─ 其他工具              → 直接 <span class="hljs-built_in">allow</span>()（read_file、glob 等不涉及破坏操作）<br></code></pre></td></tr></tbody></table></figure>
+
+<p><strong>针对 Bash 工具应该设置三层</strong></p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs bash">bash 命令 → 1. denyList 命中？（<span class="hljs-built_in">rm</span> -rf /、sudo、shutdown、mkfs、<span class="hljs-built_in">dd</span> <span class="hljs-keyword">if</span>=、&gt; /dev/sda）<br>                ├─ 命中 → deny()，不问用户<br>                └─ 未命中 → 2. askPatterns 命中？（<span class="hljs-built_in">rm</span> 、&gt; /etc/、<span class="hljs-built_in">chmod</span> 777）<br>                                ├─ 命中 → ConsoleApprovalPrompter.approve()，等用户 y/N<br>                                └─ 未命中 → 3. allow()<br></code></pre></td></tr></tbody></table></figure>
+
+<p><strong>而针对文件，只需要比较路径即可，不允许操作超出工作目录的文件。</strong></p>
+<p><strong>权限校验设置在执行前并且将拒绝原因传给LLM。</strong></p>
+<p><strong>根据工具名来进行分发如下：</strong></p>
+<figure class="highlight aspectj"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br></pre></td><td class="code"><pre><code class="hljs aspectj"><span class="hljs-keyword">public</span> <span class="hljs-function">PermissionDecision <span class="hljs-title">check</span><span class="hljs-params">(ToolUseBlock toolUse)</span> </span>{<br>    <span class="hljs-keyword">if</span> (<span class="hljs-string">"bash"</span>.equals(toolUse.getName())) {<br>        <span class="hljs-function"><span class="hljs-keyword">return</span> <span class="hljs-title">checkBash</span><span class="hljs-params">(toolUse)</span></span>;       <span class="hljs-comment">// deny list + ask patterns</span><br>    }<br>    <span class="hljs-keyword">if</span> (<span class="hljs-string">"write_file"</span>.equals(toolUse.getName()) || <span class="hljs-string">"edit_file"</span>.equals(toolUse.getName())) {<br>        <span class="hljs-function"><span class="hljs-keyword">return</span> <span class="hljs-title">checkFileWrite</span><span class="hljs-params">(toolUse)</span></span>;  <span class="hljs-comment">// canonical path 越界检查</span><br>    }<br>    <span class="hljs-function"><span class="hljs-keyword">return</span> PermissionDecision.<span class="hljs-title">allow</span><span class="hljs-params">()</span></span>;   <span class="hljs-comment">// read_file、glob 等直接放行</span><br>}<br><br><span class="hljs-keyword">private</span> <span class="hljs-function">PermissionDecision <span class="hljs-title">checkBash</span><span class="hljs-params">(ToolUseBlock toolUse)</span> </span>{<br>    String command = toolUse.getInput().getString(<span class="hljs-string">"command"</span>);<br>    <span class="hljs-comment">// 第一层：硬阻止列表（不问用户）</span><br>    <span class="hljs-keyword">for</span> (String pattern : denyList) {<br>        <span class="hljs-keyword">if</span> (command != <span class="hljs-keyword">null</span> &amp;&amp; command.contains(pattern)) {<br>            <span class="hljs-function"><span class="hljs-keyword">return</span> PermissionDecision.<span class="hljs-title">deny</span><span class="hljs-params">(<span class="hljs-string">"Permission denied: '"</span> + pattern + <span class="hljs-string">"' is on the deny list"</span>)</span></span>;<br>        }<br>    }<br>    <span class="hljs-comment">// 第二层：规则匹配 → 用户确认</span><br>    <span class="hljs-keyword">for</span> (String pattern : askPatterns) {<br>        <span class="hljs-keyword">if</span> (command != <span class="hljs-keyword">null</span> &amp;&amp; command.contains(pattern)) {<br>            <span class="hljs-function"><span class="hljs-keyword">return</span> <span class="hljs-title">ask</span><span class="hljs-params">(toolUse, <span class="hljs-string">"Potentially destructive command"</span>)</span></span>;<br>        }<br>    }<br>    <span class="hljs-function"><span class="hljs-keyword">return</span> PermissionDecision.<span class="hljs-title">allow</span><span class="hljs-params">()</span></span>;<br>}<br></code></pre></td></tr></tbody></table></figure>
+
+<p><strong>审批器：</strong></p>
+<figure class="highlight pgsql"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs pgsql"><span class="hljs-built_in">public</span> <span class="hljs-type">boolean</span> approve(ToolUseBlock toolUse, String reason) {<br>    <span class="hljs-keyword">System</span>.<span class="hljs-keyword">out</span>.println("Permission&gt; " + reason);<br>    <span class="hljs-keyword">System</span>.<span class="hljs-keyword">out</span>.println("Tool&gt; " + toolUse.getName() + " " + toolUse.getInput());<br>    <span class="hljs-keyword">System</span>.<span class="hljs-keyword">out</span>.print("Allow? [y/N] ");<br>    String choice = scanner.nextLine().trim().toLowerCase();<br>    <span class="hljs-keyword">return</span> "y".equals(choice) || "yes".equals(choice);<br>}<br></code></pre></td></tr></tbody></table></figure>
+
+<p><strong>在主方法中载入权限管理器和AgentLoop：</strong></p>
+<figure class="highlight reasonml"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs reasonml">PermissionManager permissionManager = <span class="hljs-keyword">new</span> <span class="hljs-constructor">PermissionManager(<span class="hljs-params">workdir</span>, <span class="hljs-params">new</span> ConsoleApprovalPrompter(<span class="hljs-params">scanner</span>)</span>);<br>AgentLoop loop = <span class="hljs-keyword">new</span> <span class="hljs-constructor">AgentLoop(<span class="hljs-params">new</span> AnthropicLlmClient(<span class="hljs-params">config</span>)</span>, registry, listener, permissionManager);<br></code></pre></td></tr></tbody></table></figure>
+
+<h2 id="S4：Hook-钩子"><a href="#S4：Hook-钩子" class="headerlink" title="S4：Hook 钩子"></a>S4：Hook 钩子</h2><p><strong>AOP横切关注点的分离与织入能力</strong>：指的是在某个功能执行前或后插入某段逻辑的能力。</p>
+<p><strong>一般地，某个关键操作执行前后都需要日志，事务，缓存，限流，权限等。</strong></p>
+<p><strong>S3 的权限规则写在</strong> <code>PermissionManager</code> 里，日志、统计、输出检查也都散落在 AgentLoop 各处。每加一个横切能力就得改主循环。</p>
+<p><strong>我们更倾向于将规则从代码中解耦，以便外行管理者也能够直接修改规则而非实现代码。</strong></p>
+<p><strong>增加AOP能力的一个手段就是预留Hook，也就是在特定生命周期或事件发生时回调你注册的逻辑，如Log，还有上面提到的权限校验器等</strong>。</p>
+<p><strong>我们希望的是：</strong></p>
+<blockquote>
+<p><strong>用户输入 → UserPromptSubmit（由 demo 外部触发，不在 AgentLoop 内）</strong> <strong>工具执行前 → PreToolUse（权限检查、日志记录，可阻止执行）</strong> <strong>工具执行后 → PostToolUse（输出日志，只读）</strong> <strong>循环停止 → Stop（统计工具调用次数）</strong></p>
+</blockquote>
+<p><strong>代码：</strong></p>
+<figure class="highlight csharp"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><code class="hljs csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">HookManager</span> {<br>    <span class="hljs-keyword">private</span> final Map&lt;String, List&lt;Hook&gt;&gt; hooks = <span class="hljs-keyword">new</span> LinkedHashMap&lt;&gt;();<br><br>    <span class="hljs-function"><span class="hljs-keyword">public</span> HookManager <span class="hljs-title">register</span>(<span class="hljs-params">String <span class="hljs-keyword">event</span>, Hook hook</span>)</span> {<br>        hooks.computeIfAbsent(<span class="hljs-keyword">event</span>, key -&gt; <span class="hljs-keyword">new</span> ArrayList&lt;&gt;()).<span class="hljs-keyword">add</span>(hook);<br>        <span class="hljs-keyword">return</span> <span class="hljs-keyword">this</span>;<br>    }<br><br>    <span class="hljs-function"><span class="hljs-keyword">public</span> HookDecision <span class="hljs-title">trigger</span>(<span class="hljs-params">String <span class="hljs-keyword">event</span>, HookContext context</span>)</span> {<br>        List&lt;Hook&gt; eventHooks = hooks.<span class="hljs-keyword">get</span>(<span class="hljs-keyword">event</span>);<br>        <span class="hljs-keyword">if</span> (eventHooks == <span class="hljs-literal">null</span>) {<br>            <span class="hljs-keyword">return</span> HookDecision.pass();<br>        }<br>        <span class="hljs-keyword">for</span> (Hook hook : eventHooks) {<br>            HookDecision decision = hook.run(context);<br>            <span class="hljs-keyword">if</span> (decision != <span class="hljs-literal">null</span> &amp;&amp; decision.isBlocked()) {<br>                <span class="hljs-keyword">return</span> decision;<br>            }<br>        }<br>        <span class="hljs-keyword">return</span> HookDecision.pass();<br>    }<br>}<br></code></pre></td></tr></tbody></table></figure>
+
+<p><strong>其中</strong> <code>HookContext</code> 携带多个信息：</p>
+<figure class="highlight typescript"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs typescript"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">HookContext</span> {<br>    <span class="hljs-keyword">private</span> <span class="hljs-title class_">ToolUseBlock</span> toolUse;<br>    <span class="hljs-keyword">private</span> <span class="hljs-title class_">Message</span> messages;<br>    <span class="hljs-keyword">private</span> <span class="hljs-title class_">Map</span>&lt;<span class="hljs-title class_">String</span>, <span class="hljs-title class_">Object</span>&gt; attributes;<br>}<br></code></pre></td></tr></tbody></table></figure>
+
+<p><strong>Hook 是一个</strong> <code>@FunctionalInterface</code>，只有一个抽象方法 <code>HookDecision run(HookContext context)</code>，因此可以直接用 lambda 表达式来注册，不需要额外的实现类。</p>
+<figure class="highlight kotlin"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs kotlin"><span class="hljs-comment">// 直接用 lambda 注册</span><br>hooks.register(HookEvent.PRE_TOOL_USE, ctx -&gt; {<br>    System.<span class="hljs-keyword">out</span>.println(<span class="hljs-string">"hello from hook"</span>);<br>    <span class="hljs-keyword">return</span> HookDecision.pass();<br>});<br></code></pre></td></tr></tbody></table></figure>
+
+<figure class="highlight reasonml"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br></pre></td><td class="code"><pre><code class="hljs reasonml">HookManager hooks = <span class="hljs-keyword">new</span> <span class="hljs-constructor">HookManager()</span>;<br><br><span class="hljs-comment">// USER_PROMPT_SUBMIT：会话开始时打点</span><br>hooks.register(HookEvent.USER_PROMPT_SUBMIT, ctx -&gt; {<br>    <span class="hljs-module-access"><span class="hljs-module"><span class="hljs-identifier">System</span>.</span></span>out.println(<span class="hljs-string">"[HOOK] UserPromptSubmit: working in "</span> + workdir.get<span class="hljs-constructor">AbsolutePath()</span>);<br>    return <span class="hljs-module-access"><span class="hljs-module"><span class="hljs-identifier">HookDecision</span>.</span></span>pass<span class="hljs-literal">()</span>;<br>});<br><br><span class="hljs-comment">// PRE_TOOL_USE：同时挂载权限校验 + 日志（责任链模式依次触发）</span><br>hooks.register(HookEvent.PRE_TOOL_USE, ctx -&gt; {<br>    ToolUseBlock toolUse = ctx.get<span class="hljs-constructor">ToolUse()</span>;<br>    <span class="hljs-keyword">if</span> (<span class="hljs-string">"bash"</span>.equals(toolUse.get<span class="hljs-constructor">Name()</span>)) {<br>        String cmd = toolUse.get<span class="hljs-constructor">Input()</span>.get<span class="hljs-constructor">String(<span class="hljs-string">"command"</span>)</span>;<br>        <span class="hljs-keyword">for</span> (String pattern : <span class="hljs-module-access"><span class="hljs-module"><span class="hljs-identifier">Arrays</span>.</span></span><span class="hljs-keyword">as</span><span class="hljs-constructor">List(<span class="hljs-string">"rm -rf /"</span>, <span class="hljs-string">"sudo"</span>, <span class="hljs-string">"shutdown"</span>, <span class="hljs-string">"mkfs"</span>, <span class="hljs-string">"dd if="</span>)</span>) {<br>            <span class="hljs-keyword">if</span> (cmd != null<span class="hljs-operator"> &amp;&amp; </span>cmd.contains(pattern)) {<br>                return <span class="hljs-module-access"><span class="hljs-module"><span class="hljs-identifier">HookDecision</span>.</span></span>block(<span class="hljs-string">"Permission denied: "</span> + pattern);<br>            }<br>        }<br>        <span class="hljs-keyword">for</span> (String pattern : <span class="hljs-module-access"><span class="hljs-module"><span class="hljs-identifier">Arrays</span>.</span></span><span class="hljs-keyword">as</span><span class="hljs-constructor">List(<span class="hljs-string">"rm "</span>, <span class="hljs-string">"&gt; /etc/"</span>, <span class="hljs-string">"chmod 777"</span>)</span>) {<br>            <span class="hljs-keyword">if</span> (cmd != null<span class="hljs-operator"> &amp;&amp; </span>cmd.contains(pattern)) {<br>                <span class="hljs-module-access"><span class="hljs-module"><span class="hljs-identifier">System</span>.</span></span>out.print(<span class="hljs-string">"Allow? [y/N] "</span>);<br>                <span class="hljs-keyword">if</span> (!<span class="hljs-string">"y"</span>.equals(scanner.next<span class="hljs-constructor">Line()</span>.trim<span class="hljs-literal">()</span>.<span class="hljs-keyword">to</span><span class="hljs-constructor">LowerCase()</span>)) {<br>                    return <span class="hljs-module-access"><span class="hljs-module"><span class="hljs-identifier">HookDecision</span>.</span></span>block(<span class="hljs-string">"Permission denied by user"</span>);<br>                }<br>            }<br>        }<br>    }<br>    return <span class="hljs-module-access"><span class="hljs-module"><span class="hljs-identifier">HookDecision</span>.</span></span>pass<span class="hljs-literal">()</span>;<br>});<br>hooks.register(HookEvent.PRE_TOOL_USE, ctx -&gt; {<br>    <span class="hljs-module-access"><span class="hljs-module"><span class="hljs-identifier">System</span>.</span></span>out.println(<span class="hljs-string">"[HOOK] PreToolUse: "</span> + ctx.get<span class="hljs-constructor">ToolUse()</span>.get<span class="hljs-constructor">Name()</span>);<br>    return <span class="hljs-module-access"><span class="hljs-module"><span class="hljs-identifier">HookDecision</span>.</span></span>pass<span class="hljs-literal">()</span>;<br>});<br><br><span class="hljs-comment">// POST_TOOL_USE：工具执行后记录输出</span><br>hooks.register(HookEvent.POST_TOOL_USE, ctx -&gt; {<br>    <span class="hljs-module-access"><span class="hljs-module"><span class="hljs-identifier">System</span>.</span></span>out.println(<span class="hljs-string">"[HOOK] PostToolUse: "</span> + ctx.get<span class="hljs-constructor">ToolUse()</span>.get<span class="hljs-constructor">Name()</span>);<br>    return <span class="hljs-module-access"><span class="hljs-module"><span class="hljs-identifier">HookDecision</span>.</span></span>pass<span class="hljs-literal">()</span>;<br>});<br><br><span class="hljs-comment">// STOP：循环停止时统计</span><br>hooks.register(HookEvent.STOP, ctx -&gt; {<br>    <span class="hljs-module-access"><span class="hljs-module"><span class="hljs-identifier">System</span>.</span></span>out.println(<span class="hljs-string">"[HOOK] Stop: session used "</span> + tool<span class="hljs-constructor">ResultCount(<span class="hljs-params">ctx</span>.<span class="hljs-params">getMessages</span>()</span>) + <span class="hljs-string">" tool calls"</span>);<br>    return <span class="hljs-module-access"><span class="hljs-module"><span class="hljs-identifier">HookDecision</span>.</span></span>pass<span class="hljs-literal">()</span>;<br>});<br><br>AgentLoop loop = <span class="hljs-keyword">new</span> <span class="hljs-constructor">AgentLoop(<span class="hljs-params">llmClient</span>, <span class="hljs-params">registry</span>, <span class="hljs-params">listener</span>, <span class="hljs-params">hookManager</span>)</span>;<br></code></pre></td></tr></tbody></table></figure>
+
+<h2 id="S5：Todo"><a href="#S5：Todo" class="headerlink" title="S5：Todo"></a>S5：Todo</h2><p><strong>对于一些参数量少的模型，记忆很有限。可能出现边做边忘的情况。</strong></p>
+<p><strong>我们希望能够像游戏中随时都能按</strong> <code>Tab</code>调出任务清单那样，让模型时时刻刻记得自己需要做什么。</p>
+<p><strong>把计划做成一个工具</strong> <code>todo_write</code>，让模型显式写下当前任务列表和状态。循环不变，计划能力来自工具本身——延续 S2「加一个工具只加一个 handler」的原则。</p>
+<blockquote>
+<p><strong>用户：重构 hello.py，加类型标注和 docstring</strong> <strong>→ Agent 先调 todo_write，列出计划：</strong> **   [pending] 检查文件是否存在** **   [pending] 补充类型标注** **   [pending] 添加 docstring** **   [pending] 验证语法** <strong>→ 逐项执行，每完成一项更新状态为 completed</strong></p>
+</blockquote>
+<p><strong>实现：</strong></p>
+<figure class="highlight reasonml"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><code class="hljs reasonml">public ToolResult execute(JSONObject input) {<br>    JSONArray todos = todos<span class="hljs-constructor">Array(<span class="hljs-params">input</span>)</span>;<br>    <span class="hljs-keyword">if</span> (todos<span class="hljs-operator"> == </span>null) {<br>        return <span class="hljs-keyword">new</span> <span class="hljs-constructor">ToolResult(<span class="hljs-string">"Error: todos must be an array"</span>)</span>;<br>    }<br>    List&lt;TodoItem&gt; nextTodos = <span class="hljs-keyword">new</span> ArrayList&lt;&gt;<span class="hljs-literal">()</span>;<br>    <span class="hljs-keyword">for</span> (<span class="hljs-built_in">int</span> i = <span class="hljs-number">0</span>; i &lt; todos.size<span class="hljs-literal">()</span>; i++) {<br>        JSONObject item = todos.get<span class="hljs-constructor">JSONObject(<span class="hljs-params">i</span>)</span>;<br>        String content = item.get<span class="hljs-constructor">String(<span class="hljs-string">"content"</span>)</span>;<br>        String status = item.get<span class="hljs-constructor">String(<span class="hljs-string">"status"</span>)</span>;<br>        <span class="hljs-keyword">if</span> (content<span class="hljs-operator"> == </span>null<span class="hljs-operator"> || </span>content.is<span class="hljs-constructor">Blank()</span>) {<br>            return <span class="hljs-keyword">new</span> <span class="hljs-constructor">ToolResult(<span class="hljs-string">"Error: todos["</span> + <span class="hljs-params">i</span> + <span class="hljs-string">"] missing content"</span>)</span>;<br>        }<br>        <span class="hljs-keyword">if</span> (!<span class="hljs-module-access"><span class="hljs-module"><span class="hljs-identifier">Arrays</span>.</span></span><span class="hljs-keyword">as</span><span class="hljs-constructor">List(<span class="hljs-string">"pending"</span>, <span class="hljs-string">"in_progress"</span>, <span class="hljs-string">"completed"</span>)</span>.contains(status)) {<br>            return <span class="hljs-keyword">new</span> <span class="hljs-constructor">ToolResult(<span class="hljs-string">"Error: todos["</span> + <span class="hljs-params">i</span> + <span class="hljs-string">"] has invalid status: "</span> + <span class="hljs-params">status</span>)</span>;<br>        }<br>        nextTodos.add(<span class="hljs-keyword">new</span> <span class="hljs-constructor">TodoItem(<span class="hljs-params">content</span>, <span class="hljs-params">status</span>)</span>);<br>    }<br>    currentTodos.clear<span class="hljs-literal">()</span>;<br>    currentTodos.add<span class="hljs-constructor">All(<span class="hljs-params">nextTodos</span>)</span>;  <span class="hljs-comment">// 全量替换，不是追加</span><br>    return <span class="hljs-keyword">new</span> <span class="hljs-constructor">ToolResult(<span class="hljs-string">"Updated "</span> + <span class="hljs-params">currentTodos</span>.<span class="hljs-params">size</span>()</span> + <span class="hljs-string">" tasks\n"</span> + render<span class="hljs-literal">()</span>);<br>}<br></code></pre></td></tr></tbody></table></figure>
+
+<p><strong>每次都是全量替换，代价是token多一点，但实现简单，LLM的思维连贯。</strong></p>
+<p><strong>对应的输入格式是：</strong></p>
+<figure class="highlight css"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs css">{<br>  "todos": [<br>    {"<span class="hljs-attribute">content</span>": <span class="hljs-string">"检查文件是否存在"</span>, <span class="hljs-string">"status"</span>: <span class="hljs-string">"in_progress"</span>},<br>    {"<span class="hljs-attribute">content</span>": <span class="hljs-string">"补充类型标注"</span>, <span class="hljs-string">"status"</span>: <span class="hljs-string">"pending"</span>},<br>    {"<span class="hljs-attribute">content</span>": <span class="hljs-string">"验证语法"</span>, <span class="hljs-string">"status"</span>: <span class="hljs-string">"pending"</span>}<br>  ]<br>}<br></code></pre></td></tr></tbody></table></figure>
+
+<h2 id="S6：SubAgent"><a href="#S6：SubAgent" class="headerlink" title="S6：SubAgent"></a>S6：SubAgent</h2><p><strong>单Agent的上下文是有限的，任务过于复杂会导致无关的工具调用和结果占据更多的垃圾空间，搞得注意力被无关历史分散，我们希望能够让子任务在干净的上下文中独立执行。</strong></p>
+<p><strong>需要新增一个分派新任务到子Agent的tool。</strong></p>
+<blockquote>
+<p><strong>Parent messages[] → task(description)</strong> **               → Subagent messages[] = [description]（全新上下文）** **               → Subagent tools: bash/read_file/write_file/edit_file/glob** **               → 独立循环，不共享 history** **               → summary text → Parent tool_result**</p>
+</blockquote>
+<p><strong>实现：</strong></p>
+<figure class="highlight gradle"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><code class="hljs gradle"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> TaskTool <span class="hljs-keyword">implements</span> Tool {<br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> LlmClient subagentClient;<br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> ToolRegistry subagentTools;<br><br>    <span class="hljs-keyword">public</span> TaskTool(LlmClient subagentClient, ToolRegistry subagentTools) {<br>        <span class="hljs-keyword">this</span>.subagentClient = subagentClient;<br>        <span class="hljs-keyword">this</span>.subagentTools = subagentTools;<br>    }<br><br>    <span class="hljs-keyword">public</span> ToolResult execute(JSONObject input) {<br>        String <span class="hljs-keyword">description</span> = input.getString(<span class="hljs-string">"description"</span>);<br>        <span class="hljs-keyword">if</span> (<span class="hljs-keyword">description</span> == <span class="hljs-keyword">null</span> || <span class="hljs-keyword">description</span>.isBlank()) {<br>            <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> ToolResult(<span class="hljs-string">"Error: No description provided"</span>);<br>        }<br>        System.out.<span class="hljs-keyword">println</span>(<span class="hljs-string">"[Subagent spawned]"</span>);<br>        <span class="hljs-comment">// 子 Agent 不复用父 Agent 的 history，这是"干净上下文"的核心</span><br>        AgentLoop subLoop = <span class="hljs-keyword">new</span> AgentLoop(subagentClient, subagentTools, listener, <span class="hljs-number">30</span>);<br>        AssistantMessage answer = subLoop.run(<span class="hljs-keyword">description</span>);<br>        System.out.<span class="hljs-keyword">println</span>(<span class="hljs-string">"[Subagent done]"</span>);<br>        <span class="hljs-comment">// 父 Agent 只拿到最终文本摘要，不拿到子 Agent 的完整中间消息</span><br>        <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> ToolResult(extractText(answer));<br>    }<br>}<br></code></pre></td></tr></tbody></table></figure>
+
+<p><strong>分配给子 Agent 的工具不应该包含</strong> <code>TaskTool</code> 本身，防止无限递归。</p>
+<figure class="highlight reasonml"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs reasonml">ToolRegistry subTools = base<span class="hljs-constructor">Tools(<span class="hljs-params">workdir</span>)</span>;<br><br>ToolRegistry parentTools = base<span class="hljs-constructor">Tools(<span class="hljs-params">workdir</span>)</span><br>        .register(<span class="hljs-keyword">new</span> <span class="hljs-constructor">TaskTool(<span class="hljs-params">new</span> AnthropicLlmClient(<span class="hljs-params">subConfig</span>)</span>, subTools));<br></code></pre></td></tr></tbody></table></figure>
+
+<h2 id="S7：Skill-Loading"><a href="#S7：Skill-Loading" class="headerlink" title="S7：Skill Loading"></a>S7：Skill Loading</h2><p><strong>一般地，我们能将常用的工作流程，如代码审查，测试，部署，封装为Skill，供LLM使用。</strong></p>
+<p><strong>在生态位层面，Skills形同AI绘画时代的LoRA</strong></p>
+<p><strong>但启动时应该只暴露技能的名字和描述防止用尽上下文，再让模型按需加载。</strong></p>
+<figure class="highlight sqf"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs sqf">system prompt: <span class="hljs-string">"可用技能：code-review（代码审查）、java-cli（Java CLI 规范）"</span><br>                                        ↓<br>模型需要 code-review 时 → `load_skill(<span class="hljs-string">"code-review"</span>)`<br>                                        ↓<br>返回 &lt;<span class="hljs-built_in">skill</span> <span class="hljs-built_in">name</span>=<span class="hljs-string">"code-review"</span>&gt;检查命名、异常处理、测试覆盖...&lt;/<span class="hljs-built_in">skill</span>&gt;<br>                                        ↓<br>注入当前对话，模型按技能规范执行<br></code></pre></td></tr></tbody></table></figure>
+
+<p><strong>一般地，Skill 按照如此结构存放：</strong></p>
+<figure class="highlight dos"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs dos">skills/<br>├── code-review/<br>│   └── SKILL.<span class="hljs-built_in">md</span><br>├── write-test/<br>│   └── SKILL.<span class="hljs-built_in">md</span><br>└── refactor/<br>    └── SKILL.<span class="hljs-built_in">md</span><br></code></pre></td></tr></tbody></table></figure>
+
+<p><strong>而每个 Skill 的格式大概是</strong></p>
+<figure class="highlight yaml"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs yaml"><span class="hljs-meta">---</span><br><span class="hljs-attr">name:</span> <span class="hljs-string">code-review</span><br><span class="hljs-attr">description:</span> <span class="hljs-string">审查代码，找出潜在</span> <span class="hljs-string">bug</span> <span class="hljs-string">和风格问题</span><br><span class="hljs-meta">---</span><br><span class="hljs-meta"></span><br><span class="hljs-comment"># Code Review</span><br><br><span class="hljs-string">详细步骤...</span><br></code></pre></td></tr></tbody></table></figure>
+
+<figure class="highlight arduino"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br></pre></td><td class="code"><pre><code class="hljs arduino"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">SkillRegistry</span> {<br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> Map&lt;<span class="hljs-type">String</span>, Skill&gt; skills = <span class="hljs-keyword">new</span> LinkedHashMap&lt;&gt;();<br><br>    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-title">SkillRegistry</span><span class="hljs-params">(<span class="hljs-built_in">File</span> skillsDir)</span> </span>{<br>        <span class="hljs-built_in">File</span>[] dirs = skillsDir.<span class="hljs-built_in">listFiles</span>(<span class="hljs-built_in">File</span>::isDirectory);<br>        <span class="hljs-keyword">for</span> (<span class="hljs-built_in">File</span> dir : dirs) {<br>            <span class="hljs-built_in">File</span> skillFile = <span class="hljs-keyword">new</span> <span class="hljs-built_in">File</span>(dir, <span class="hljs-string">"SKILL.md"</span>);<br>            <span class="hljs-keyword">if</span> (!skillFile.<span class="hljs-built_in">isFile</span>()) <span class="hljs-keyword">continue</span>;<br>            <span class="hljs-type">String</span> raw = Files.<span class="hljs-built_in">readString</span>(skillFile.<span class="hljs-built_in">toPath</span>(), StandardCharsets.UTF_8);<br>            Skill skill = <span class="hljs-built_in">parse</span>(dir.<span class="hljs-built_in">getName</span>(), raw);  <span class="hljs-comment">// fallbackName = 目录名</span><br>            skills.<span class="hljs-built_in">put</span>(skill.<span class="hljs-built_in">getName</span>(), skill);<br>        }<br>    }<br><br>    <span class="hljs-function"><span class="hljs-keyword">private</span> Skill <span class="hljs-title">parse</span><span class="hljs-params">(<span class="hljs-type">String</span> fallbackName, <span class="hljs-type">String</span> raw)</span> </span>{<br>        <span class="hljs-type">String</span> name = fallbackName;<br>        <span class="hljs-type">String</span> body = raw;<br>        <span class="hljs-keyword">if</span> (raw.<span class="hljs-built_in">startsWith</span>(<span class="hljs-string">"---"</span>)) {<br>            <span class="hljs-type">String</span>[] parts = raw.<span class="hljs-built_in">split</span>(<span class="hljs-string">"---"</span>, <span class="hljs-number">3</span>);<br>            <span class="hljs-comment">// 解析 frontmatter 中的 name: / description:</span><br>            <span class="hljs-keyword">for</span> (<span class="hljs-type">String</span> line : parts[<span class="hljs-number">1</span>].<span class="hljs-built_in">split</span>(<span class="hljs-string">"\\R"</span>)) {<br>                <span class="hljs-keyword">if</span> (line.<span class="hljs-built_in">startsWith</span>(<span class="hljs-string">"name:"</span>)) name = line.<span class="hljs-built_in">substring</span>(<span class="hljs-number">5</span>).<span class="hljs-built_in">trim</span>();<br>                <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (line.<span class="hljs-built_in">startsWith</span>(<span class="hljs-string">"description:"</span>)) description = line.<span class="hljs-built_in">substring</span>(<span class="hljs-number">12</span>).<span class="hljs-built_in">trim</span>();<br>            }<br>            body = parts[<span class="hljs-number">2</span>].<span class="hljs-built_in">trim</span>();  <span class="hljs-comment">// frontmatter 之后的内容是正文</span><br>        }<br>        <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-built_in">Skill</span>(name, description, body);<br>    }<br><br>    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-type">String</span> <span class="hljs-title">getDescriptions</span><span class="hljs-params">()</span> </span>{<br>        <span class="hljs-comment">// 目录只放技能名和一句话描述</span><br>        StringBuilder sb = <span class="hljs-keyword">new</span> <span class="hljs-built_in">StringBuilder</span>();<br>        <span class="hljs-keyword">for</span> (Skill skill : skills.<span class="hljs-built_in">values</span>()) {<br>            sb.<span class="hljs-built_in">append</span>(<span class="hljs-string">"  - "</span>).<span class="hljs-built_in">append</span>(skill.<span class="hljs-built_in">getName</span>()).<span class="hljs-built_in">append</span>(<span class="hljs-string">": "</span>).<span class="hljs-built_in">append</span>(skill.<span class="hljs-built_in">getDescription</span>()).<span class="hljs-built_in">append</span>(<span class="hljs-string">"\n"</span>);<br>        }<br>        <span class="hljs-keyword">return</span> sb.<span class="hljs-built_in">toString</span>();<br>    }<br>}<br></code></pre></td></tr></tbody></table></figure>
+
+<p><strong>在解析方法中，使用</strong> <code>---</code>分割文件头，找出name和description，最后一个是正文。</p>
+<p><strong>如果没有文件头，就将目录名作为name，正文body就是整个文件</strong></p>
+<p><strong>最后的GetDescriptions输出是：</strong></p>
+<blockquote>
+<ul>
+<li><strong>code-review: 审查代码，找出潜在 bug 和风格问题</strong></li>
+<li><strong>write-test: 为函数生成单元测试</strong></li>
+<li><strong>refactor: 重构代码，改善结构</strong></li>
+</ul>
+</blockquote>
+<p><strong>这就是渐进式披露，这些工具名称和描述无时无刻暴露给LLM，等到其主动调用时才会通过</strong> <code>read_skill</code>输入Body正文。</p>
+<p><strong>还有执行器:</strong></p>
+<figure class="highlight pgsql"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><code class="hljs pgsql"><span class="hljs-built_in">public</span> ToolResult <span class="hljs-keyword">execute</span>(JSONObject <span class="hljs-keyword">input</span>) {<br>    String <span class="hljs-type">name</span> = <span class="hljs-keyword">input</span>.getString("name");<br>    Skill skill = skillRegistry.find(<span class="hljs-type">name</span>);<br>    <span class="hljs-keyword">if</span> (skill == <span class="hljs-keyword">null</span>) {<br>        <span class="hljs-keyword">return</span> <span class="hljs-built_in">new</span> ToolResult("Skill not found: " + <span class="hljs-type">name</span>);<br>    }<br>    <span class="hljs-keyword">return</span> <span class="hljs-built_in">new</span> ToolResult("&lt;skill name=\"" + skill.getName() + "\"&gt;\n"<br>        + skill.getBody() + "\n&lt;/skill&gt;");<br>}<br></code></pre></td></tr></tbody></table></figure>
+
+<p><strong>到时候模型返回的大概是：</strong></p>
+<blockquote>
+<p><strong>{</strong> <strong>“name”: “read_skill”,</strong> <strong>“input”: { “name”: “code-review” }</strong> <strong>}</strong></p>
+</blockquote>
+<p><strong>随后在skill中找到</strong> <code>code-review</code>,然后作为工具调用结果返回给LLM。</p>
+<h2 id="S8：Context-Compact"><a href="#S8：Context-Compact" class="headerlink" title="S8：Context Compact"></a>S8：Context Compact</h2><p>遗憾的是，LLM 的上下文窗口终究有限。面对复杂任务时，日志输出、中间结果、长代码都会迅速把上下文塞满。压缩的核心矛盾是：<strong>既要腾空间，又不能丢关键信息。</strong></p>
+<p><strong>这里设计了四层渐进式压缩，从”轻量修饰”到”最终手段”逐层升级：</strong></p>
+<table>
+<thead>
+<tr>
+<th><strong>层级</strong></th>
+<th><strong>阈值</strong></th>
+<th><strong>做法</strong></th>
+<th><strong>损失程度</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>1.ToolResultBudget</strong></td>
+<td><strong>单条 tool_result &gt; 200KB</strong></td>
+<td><strong>原文落盘，上下文只留文件路径 + 截断预览</strong></td>
+<td><strong>极低（原文在磁盘上可回溯）</strong></td>
+</tr>
+<tr>
+<td><strong>2. SnipCompact</strong></td>
+<td><strong>消息数 &gt; 50 条</strong></td>
+<td><strong>裁掉中间历史，保留前 3 条（用户需求 + 系统提示）和后 47 条</strong></td>
+<td><strong>低（只丢中间迭代细节）</strong></td>
+</tr>
+<tr>
+<td><strong>3. MicroCompact</strong></td>
+<td><strong>旧 tool_result 太多</strong></td>
+<td><strong>保留最近 3 条完整结果，旧的替换为占位符</strong></td>
+<td><strong>中（旧结果被浓缩，但可重新执行）</strong></td>
+</tr>
+<tr>
+<td><strong>4. CompactHistory</strong></td>
+<td><strong>上下文估算仍 &gt; 50KB</strong></td>
+<td><strong>调 LLM 生成摘要，保存完整 transcript 到</strong> <code>.transcripts/</code></td>
+<td><strong>高（依赖另一个 LLM 调用，可能丢失细节）</strong></td>
+</tr>
+</tbody></table>
+<p><strong>这条链路对 LLM 的调用成本、信息损害程度、作用范围都逐层递增，实际应用中可以按需路由到不同的压缩策略。</strong></p>
+<figure class="highlight reasonml"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br></pre></td><td class="code"><pre><code class="hljs reasonml">public <span class="hljs-keyword">class</span> CompactionPipeline {<br>    <span class="hljs-keyword">private</span> static final <span class="hljs-built_in">int</span> MAX_MESSAGES = <span class="hljs-number">50</span>;<br>    <span class="hljs-keyword">private</span> static final <span class="hljs-built_in">int</span> KEEP_RECENT_TOOL_RESULTS = <span class="hljs-number">3</span>;<br>    <span class="hljs-keyword">private</span> static final <span class="hljs-built_in">int</span> TOOL_RESULT_BUDGET = <span class="hljs-number">200_000</span>;   <span class="hljs-comment">// 200KB</span><br>    <span class="hljs-keyword">private</span> static final <span class="hljs-built_in">int</span> AUTO_COMPACT_THRESHOLD = <span class="hljs-number">50_000</span>; <span class="hljs-comment">// 50KB</span><br><br>    <span class="hljs-comment">// 每轮 LLM 调用前自动执行（不报错，尽量腾空间）</span><br>    public void before<span class="hljs-constructor">Llm(List&lt;Message&gt; <span class="hljs-params">messages</span>)</span> {<br>        tool<span class="hljs-constructor">ResultBudget(<span class="hljs-params">messages</span>)</span>;   <span class="hljs-comment">// 第 1 层</span><br>        snip<span class="hljs-constructor">Compact(<span class="hljs-params">messages</span>)</span>;        <span class="hljs-comment">// 第 2 层</span><br>        micro<span class="hljs-constructor">Compact(<span class="hljs-params">messages</span>)</span>;       <span class="hljs-comment">// 第 3 层</span><br>        <span class="hljs-keyword">if</span> (inspector.estimate<span class="hljs-constructor">Size(<span class="hljs-params">messages</span>)</span> &gt; AUTO_COMPACT_THRESHOLD) {<br>            replace<span class="hljs-constructor">All(<span class="hljs-params">messages</span>, <span class="hljs-params">compactHistory</span>(<span class="hljs-params">messages</span>, <span class="hljs-string">"auto compact"</span>)</span>);  <span class="hljs-comment">// 第 4 层</span><br>        }<br>    }<br><br>    <span class="hljs-comment">// 模型调 compact 工具或 prompt_is_too_long 时触发</span><br>    public List&lt;Message&gt; compact<span class="hljs-constructor">History(List&lt;Message&gt; <span class="hljs-params">messages</span>, String <span class="hljs-params">focus</span>)</span> {<br>        transcriptStore.write(messages);  <span class="hljs-comment">// 先保存完整 transcript</span><br>        AssistantMessage summary = summaryClient.chat(<br>            <span class="hljs-module-access"><span class="hljs-module"><span class="hljs-identifier">List</span>.</span></span><span class="hljs-keyword">of</span>(<span class="hljs-module-access"><span class="hljs-module"><span class="hljs-identifier">Message</span>.</span></span>user(<span class="hljs-string">"Summarize: ..."</span> + focus)), <span class="hljs-module-access"><span class="hljs-module"><span class="hljs-identifier">List</span>.</span></span><span class="hljs-keyword">of</span><span class="hljs-literal">()</span>);<br>        return <span class="hljs-module-access"><span class="hljs-module"><span class="hljs-identifier">List</span>.</span></span><span class="hljs-keyword">of</span>(<span class="hljs-module-access"><span class="hljs-module"><span class="hljs-identifier">Message</span>.</span></span>user(<span class="hljs-string">"[Compacted]\n\n"</span> + extract<span class="hljs-constructor">Text(<span class="hljs-params">summary</span>)</span>));<br>    }<br><br>    <span class="hljs-comment">// prompt_is_too_long 后的被动压缩：保留最近 10 条 + 摘要</span><br>    public List&lt;Message&gt; reactive<span class="hljs-constructor">Compact(List&lt;Message&gt; <span class="hljs-params">messages</span>)</span> {<br>        List&lt;Message&gt; compacted = <span class="hljs-keyword">new</span> ArrayList&lt;&gt;(compact<span class="hljs-constructor">History(<span class="hljs-params">messages</span>, <span class="hljs-string">"reactive"</span>)</span>);<br>        <span class="hljs-built_in">int</span> start = <span class="hljs-module-access"><span class="hljs-module"><span class="hljs-identifier">Math</span>.</span></span>max(<span class="hljs-number">0</span>, messages.size<span class="hljs-literal">()</span> - <span class="hljs-number">10</span>);<br>        <span class="hljs-keyword">for</span> (<span class="hljs-built_in">int</span> i = start; i &lt; messages.size<span class="hljs-literal">()</span>; i++) compacted.add(messages.get(i)); <span class="hljs-comment">//将压缩之前的10条消息插进压缩后的信息中</span><br>        return compacted;<br>    }<br>}<br></code></pre></td></tr></tbody></table></figure>
+
+<p><strong>在agent Loop中 实装自动压缩</strong></p>
+<figure class="highlight reasonml"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><code class="hljs reasonml"><span class="hljs-comment">// 每轮 LLM 调用前</span><br>pipeline.before<span class="hljs-constructor">Llm(<span class="hljs-params">messages</span>)</span>;<br><br><span class="hljs-keyword">try</span> {<br>    response = llmClient.chat(messages, tool<span class="hljs-constructor">Definitions()</span>);<br>} catch (PromptTooLongException e) {<br>    <span class="hljs-comment">// 被动压缩：摘要 + 保留最近历史</span><br>    messages = pipeline.reactive<span class="hljs-constructor">Compact(<span class="hljs-params">messages</span>)</span>;<br>    response = llmClient.chat(messages, tool<span class="hljs-constructor">Definitions()</span>);<br>}<br></code></pre></td></tr></tbody></table></figure>
+
+<h2 id="S9：记忆"><a href="#S9：记忆" class="headerlink" title="S9：记忆"></a>S9：记忆</h2><p><strong>遗憾的是，压缩会忘记记忆细节，但实际上****用户画像，项目规范，接口文档</strong>是绝对不能忘记的。因此需要一个机制保存重要信息。</p>
+<p><strong>方案是：把记忆存成</strong> <code>.memory/</code> 下的 Markdown 文件，用 <code>MEMORY.md</code> 索引常驻 prompt，正文按需注入。</p>
+<p><strong>实际上存储机制和 Skill 很像，同样使用 Markdown 的 YAML frontmatter 标记元数据：</strong></p>
+<figure class="highlight yaml"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs yaml"><span class="hljs-meta">---</span><br><span class="hljs-attr">name:</span> <span class="hljs-string">user-preference-tabs</span><br><span class="hljs-attr">description:</span> <span class="hljs-string">User</span> <span class="hljs-string">prefers</span> <span class="hljs-string">tabs</span> <span class="hljs-string">for</span> <span class="hljs-string">indentation</span><br><span class="hljs-attr">type:</span> <span class="hljs-string">user</span><br><span class="hljs-meta">---</span><br><span class="hljs-meta"></span><br><span class="hljs-string">User</span> <span class="hljs-string">prefers</span> <span class="hljs-string">using</span> <span class="hljs-string">tabs,</span> <span class="hljs-string">not</span> <span class="hljs-string">spaces,</span> <span class="hljs-string">for</span> <span class="hljs-string">indentation.</span><br></code></pre></td></tr></tbody></table></figure>
+
+<p><strong>给LLM的“记忆名录”还是名字+路径+描述。</strong></p>
+<p><code>- [user-preference-tabs](user-preference-tabs.md) — User prefers tabs for indentation</code></p>
+<p><strong>注入到AgentLoop的逻辑是：</strong></p>
+<figure class="highlight markdown"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><code class="hljs markdown">每轮开始：<br><span class="hljs-bullet">  1.</span> 注入 MEMORY.md 索引到 system prompt（便宜）<br><span class="hljs-bullet">  2.</span> MemorySelector 根据当前请求选最多 5 条相关记忆<br><span class="hljs-bullet">  3.</span> 相关记忆正文包在 <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">relevant_memories</span>&gt;</span></span> 中注入<br><br>每轮结束：<br><span class="hljs-bullet">  4.</span> 在压缩前保存 messages 快照<br><span class="hljs-bullet">  5.</span> MemoryExtractor 从快照中提取新记忆（用压缩前快照，避免细节被抹掉）<br><span class="hljs-bullet">  6.</span> 写入 .memory/{name}.md，更新 MEMORY.md 索引<br><br>整理：<br><span class="hljs-bullet">  7.</span> 记忆文件达到 10 个时触发 MemoryConsolidator，合并去重<br></code></pre></td></tr></tbody></table></figure>
+
+<p><strong>代码是：</strong></p>
+<figure class="highlight swift"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><code class="hljs swift"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">MemoryAgentLoop</span> {<br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> <span class="hljs-type">CompactingAgentLoop</span> compactingLoop;<br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> <span class="hljs-type">MemoryManager</span> memoryManager;<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-type">AssistantMessage</span> run(<span class="hljs-type">List</span>&lt;<span class="hljs-type">Message</span>&gt; messages, <span class="hljs-type">List</span>&lt;<span class="hljs-type">Message</span>&gt; preCompactSnapshot) {<br>        <span class="hljs-comment">// 这一步就是正常的 AgentLoop，完成后 message 会被压缩</span><br>        <span class="hljs-type">AssistantMessage</span> answer <span class="hljs-operator">=</span> compactingLoop.run(messages);<br>        <span class="hljs-comment">// 提取记忆要使用压缩前的上下文，避免摘要抹掉用户偏好、反馈等细节</span><br>        memoryManager.afterTurn(preCompactSnapshot);<br>        <span class="hljs-keyword">return</span> answer;<br>    }<br><br>    <span class="hljs-comment">// snapshot() 方法在 demo 中调用，深拷贝所有 ContentBlock 类型</span><br>    <span class="hljs-keyword">public</span> <span class="hljs-type">List</span>&lt;<span class="hljs-type">Message</span>&gt; snapshot(<span class="hljs-type">List</span>&lt;<span class="hljs-type">Message</span>&gt; messages) { <span class="hljs-operator">...</span> }<br>}<br></code></pre></td></tr></tbody></table></figure>
+
+<p><strong>主方法调用：</strong></p>
+<figure class="highlight awk"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><code class="hljs awk"><span class="hljs-regexp">//</span> 每轮开始：注入相关记忆到 system prompt<br>List&lt;Memory&gt; relevant = memoryManager.selectRelevant(query);<br><span class="hljs-regexp">//</span> ... 重建 system prompt，包入 &lt;relevant_memories&gt;<br><br><span class="hljs-regexp">//</span> 压缩前保存快照<br>List&lt;Message&gt; snapshot = memoryLoop.snapshot(history);<br><br><span class="hljs-regexp">//</span> 运行 MemoryAgentLoop（内部调用 S8 压缩循环）<br>AssistantMessage answer = memoryLoop.run(history, snapshot);<br><span class="hljs-regexp">//</span> afterTurn 在 run() 内部自动调用，从 snapshot 提取记忆<br></code></pre></td></tr></tbody></table></figure>
+
+<h2 id="S10：任务系统"><a href="#S10：任务系统" class="headerlink" title="S10：任务系统"></a>S10：任务系统</h2><p><strong>S5 的 TodoWrite 只在内存里，会话结束就没了，出现意外中断后无法继续。大目标需要跨会话恢复、表达任务间的依赖顺序（A 完成才能做 B），因此持久化的工作不可或缺，需要做到三点：</strong></p>
+<ul>
+<li><strong>状态机：</strong><code>pending → in_progress → completed</code></li>
+<li><strong>依赖检查：部分任务是有顺序拓扑关系的，如 A 需要 B 和 C 执行完毕，那么执行 A 之前就应该去检查 B 和 C 的状态机。</strong></li>
+<li><code>Agent Owner</code> 认领</li>
+</ul>
+<p><strong>跟 S5 TodoWrite 的定位区分：</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><strong>TodoWrite (S5)</strong></th>
+<th><strong>Task System (S10)</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>定位</strong></td>
+<td><strong>当前任务的执行清单</strong></td>
+<td><strong>可跨会话恢复的任务图</strong></td>
+</tr>
+<tr>
+<td><strong>存储</strong></td>
+<td><strong>会话内存</strong></td>
+<td><code>.tasks/{id}.json</code>持久化</td>
+</tr>
+<tr>
+<td><strong>依赖</strong></td>
+<td><strong>无</strong></td>
+<td><code>blockedBy</code>数组</td>
+</tr>
+<tr>
+<td><strong>生命周期</strong></td>
+<td><strong>当前会话</strong></td>
+<td><strong>跨会话保留</strong></td>
+</tr>
+<tr>
+<td><strong>分工</strong></td>
+<td><strong>不负责任务分配</strong></td>
+<td><code>owner</code>+ claim</td>
+</tr>
+</tbody></table>
+<p><strong>最后的json设计可以是：</strong></p>
+<figure class="highlight json"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs json"><span class="hljs-punctuation">{</span><br>  <span class="hljs-attr">"id"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"task_1781770000000_0427"</span><span class="hljs-punctuation">,</span><br>  <span class="hljs-attr">"subject"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"setup database schema"</span><span class="hljs-punctuation">,</span><br>  <span class="hljs-attr">"description"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"Create initial database schema"</span><span class="hljs-punctuation">,</span><br>  <span class="hljs-attr">"status"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"pending"</span><span class="hljs-punctuation">,</span><br>  <span class="hljs-attr">"owner"</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">null</span></span><span class="hljs-punctuation">,</span><br>  <span class="hljs-attr">"blockedBy"</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-punctuation">]</span><br><span class="hljs-punctuation">}</span><br></code></pre></td></tr></tbody></table></figure>
+
+<p><strong>代码实现如：</strong></p>
+<figure class="highlight typescript"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br></pre></td><td class="code"><pre><code class="hljs typescript"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">TaskService</span> {<br>    <span class="hljs-keyword">private</span> final <span class="hljs-title class_">TaskStore</span> store;<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-title class_">String</span> <span class="hljs-title function_">claimTask</span>(<span class="hljs-params"><span class="hljs-built_in">String</span> taskId, <span class="hljs-built_in">String</span> owner</span>) {<br>        <span class="hljs-title class_">TaskRecord</span> task = store.<span class="hljs-title function_">load</span>(taskId);<br>        <span class="hljs-keyword">if</span> (!<span class="hljs-string">"pending"</span>.<span class="hljs-title function_">equals</span>(task.<span class="hljs-title function_">getStatus</span>())) {<br>            <span class="hljs-keyword">return</span> <span class="hljs-string">"Task "</span> + taskId + <span class="hljs-string">" is "</span> + task.<span class="hljs-title function_">getStatus</span>() + <span class="hljs-string">", cannot claim"</span>;<br>        }<br>        <span class="hljs-title class_">List</span>&lt;<span class="hljs-title class_">String</span>&gt; blocked = <span class="hljs-title function_">blockingDependencies</span>(task);<br>        <span class="hljs-keyword">if</span> (!blocked.<span class="hljs-title function_">isEmpty</span>()) {<br>            <span class="hljs-keyword">return</span> <span class="hljs-string">"Blocked by: "</span> + blocked;<br>        }<br>        task.<span class="hljs-title function_">setOwner</span>(owner == <span class="hljs-literal">null</span> || owner.<span class="hljs-title function_">isBlank</span>() ? <span class="hljs-string">"agent"</span> : owner);<br>        task.<span class="hljs-title function_">setStatus</span>(<span class="hljs-string">"in_progress"</span>);<br>        store.<span class="hljs-title function_">save</span>(task);<br>        <span class="hljs-keyword">return</span> <span class="hljs-string">"Claimed "</span> + task.<span class="hljs-title function_">getId</span>() + <span class="hljs-string">" ("</span> + task.<span class="hljs-title function_">getSubject</span>() + <span class="hljs-string">")"</span>;<br>    }<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-title class_">String</span> <span class="hljs-title function_">completeTask</span>(<span class="hljs-params"><span class="hljs-built_in">String</span> taskId</span>) {<br>        <span class="hljs-title class_">TaskRecord</span> task = store.<span class="hljs-title function_">load</span>(taskId);<br>        <span class="hljs-keyword">if</span> (!<span class="hljs-string">"in_progress"</span>.<span class="hljs-title function_">equals</span>(task.<span class="hljs-title function_">getStatus</span>())) {<br>            <span class="hljs-keyword">return</span> <span class="hljs-string">"Task "</span> + taskId + <span class="hljs-string">" is "</span> + task.<span class="hljs-title function_">getStatus</span>() + <span class="hljs-string">", cannot complete"</span>;<br>        }<br>        task.<span class="hljs-title function_">setStatus</span>(<span class="hljs-string">"completed"</span>);<br>        store.<span class="hljs-title function_">save</span>(task);<br>        <span class="hljs-title class_">List</span>&lt;<span class="hljs-title class_">String</span>&gt; unblocked = <span class="hljs-title function_">findUnblockedSubjects</span>();<br>        <span class="hljs-title class_">String</span> msg = <span class="hljs-string">"Completed "</span> + task.<span class="hljs-title function_">getId</span>();<br>        <span class="hljs-keyword">if</span> (!unblocked.<span class="hljs-title function_">isEmpty</span>()) {<br>            msg += <span class="hljs-string">"\nUnblocked: "</span> + <span class="hljs-title class_">String</span>.<span class="hljs-title function_">join</span>(<span class="hljs-string">", "</span>, unblocked);<br>        }<br>        <span class="hljs-keyword">return</span> msg;<br>    }<br><br>    <span class="hljs-keyword">private</span> <span class="hljs-title class_">List</span>&lt;<span class="hljs-title class_">String</span>&gt; <span class="hljs-title function_">blockingDependencies</span>(<span class="hljs-params">TaskRecord task</span>) {<br>        <span class="hljs-title class_">List</span>&lt;<span class="hljs-title class_">String</span>&gt; blocked = <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayList</span>&lt;&gt;();<br>        <span class="hljs-keyword">for</span> (<span class="hljs-title class_">String</span> depId : task.<span class="hljs-title function_">getBlockedBy</span>()) {<br>            <span class="hljs-keyword">if</span> (!store.<span class="hljs-title function_">exists</span>(depId) || !<span class="hljs-string">"completed"</span>.<span class="hljs-title function_">equals</span>(store.<span class="hljs-title function_">load</span>(depId).<span class="hljs-title function_">getStatus</span>()))<br>                blocked.<span class="hljs-title function_">add</span>(depId);<br>        }<br>        <span class="hljs-keyword">return</span> blocked;<br>    }<br>}<br></code></pre></td></tr></tbody></table></figure>
+
+<h2 id="S11：后台任务"><a href="#S11：后台任务" class="headerlink" title="S11：后台任务"></a>S11：后台任务</h2><p><strong>有时候部署某些东西是很慢的，比如</strong> <code>npm install</code>或者 <code>docker build</code>，这些被称为<strong>慢操作</strong>，如果期间不做任何事的话，那就有些浪费时间了。</p>
+<p><strong><code>daemon</code> 线程</strong>就是 Java 里的后台线程，<strong>当 JVM 里所有非 <code>daemon</code> 线程都结束时，JVM 会自动退出，不管 <code>daemon</code> 线程有没有跑完。</strong></p>
+<p><strong>因此可以将慢操作放到</strong> <code>daemon</code> 线程执行，立刻返回占位结果让 Agent 继续。这种思想类似于提交任务到消息队列返回一个 <code>taskId</code>。</p>
+<p><strong>在执行任务时应该分为异步和同步，这就涉及到两条任务路径</strong></p>
+<blockquote>
+<p>**工具调用 → <strong><code>BackgroundDecider.shouldRunBackground()</code> **           ├─ false → 同步执行 → tool_result 立即返回</strong> **           └─ true  → **<code>daemon</code> 线程 → 占位 tool_result → 下轮 <code>&lt;task_notification&gt;</code></p>
+</blockquote>
+<p><strong>时序的示例大概是：</strong></p>
+<figure class="highlight mipsasm"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><code class="hljs mipsasm">Turn <span class="hljs-number">1</span>: <span class="hljs-keyword">LLM </span>→ <span class="hljs-keyword">bash </span><span class="hljs-string">"npm install"</span> (run_in_background=true)<br>        → [<span class="hljs-keyword">background] </span><span class="hljs-keyword">dispatched </span><span class="hljs-keyword">bg_0001</span><br><span class="hljs-keyword"></span>        → tool_result: <span class="hljs-string">"[Background task bg_0001 started]"</span><br>        → <span class="hljs-keyword">LLM: </span><span class="hljs-string">"已把 npm install 放后台，我先读一下 package.json"</span><br><br>Turn <span class="hljs-number">2</span>: <span class="hljs-keyword">LLM </span>→ read_file <span class="hljs-string">"package.json"</span>（同步，毫秒级）<br>        → [<span class="hljs-keyword">background </span>done] <span class="hljs-keyword">bg_0001 </span>completed<br>        → 注入 &lt;task_notification&gt;<br>        → <span class="hljs-keyword">LLM </span>同时看到 package.<span class="hljs-keyword">json </span>内容 + npm <span class="hljs-keyword">install </span>完成通知<br></code></pre></td></tr></tbody></table></figure>
+
+<p><strong>判断逻辑应该两层</strong></p>
+<ul>
+<li><strong>用</strong> <code>metadata</code> 标记 <code>run_in_background=true</code></li>
+<li><strong>命令格式区分，</strong><code>install/build/test/deploy/compile/docker/pip/npm/cargo/pytest/make</code>默认被划分到慢任务。</li>
+</ul>
+<p><strong>这只对Bash生效，其他基本的读写工具应该设置为同步。</strong></p>
+<p><strong>同样地，后台任务可以用xml标记：</strong></p>
+<figure class="highlight xml"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs xml"><span class="hljs-tag">&lt;<span class="hljs-name">task_notification</span>&gt;</span><br>  <span class="hljs-tag">&lt;<span class="hljs-name">task_id</span>&gt;</span>bg_0001<span class="hljs-tag">&lt;/<span class="hljs-name">task_id</span>&gt;</span><br>  <span class="hljs-tag">&lt;<span class="hljs-name">status</span>&gt;</span>completed<span class="hljs-tag">&lt;/<span class="hljs-name">status</span>&gt;</span><br>  <span class="hljs-tag">&lt;<span class="hljs-name">command</span>&gt;</span>npm install<span class="hljs-tag">&lt;/<span class="hljs-name">command</span>&gt;</span><br>  <span class="hljs-tag">&lt;<span class="hljs-name">summary</span>&gt;</span>added 245 packages in 45s<span class="hljs-tag">&lt;/<span class="hljs-name">summary</span>&gt;</span><br><span class="hljs-tag">&lt;/<span class="hljs-name">task_notification</span>&gt;</span><br></code></pre></td></tr></tbody></table></figure>
+
+<p><strong>代码实现：</strong></p>
+<figure class="highlight reasonml"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br></pre></td><td class="code"><pre><code class="hljs reasonml"><span class="hljs-keyword">private</span> List&lt;ToolResultBlock&gt; execute<span class="hljs-constructor">ToolUses(AssistantMessage <span class="hljs-params">response</span>)</span> {<br>    List&lt;ToolResultBlock&gt; results = <span class="hljs-keyword">new</span> ArrayList&lt;&gt;<span class="hljs-literal">()</span>;<br>    <span class="hljs-keyword">for</span> (ContentBlock block : response.get<span class="hljs-constructor">Content()</span>) {<br>        <span class="hljs-keyword">if</span> (block instanceof ToolUseBlock) {<br>            ToolUseBlock toolUse = (ToolUseBlock) block;<br>            ToolResult result;<br>            <span class="hljs-keyword">if</span> (<span class="hljs-module-access"><span class="hljs-module"><span class="hljs-identifier">BackgroundDecider</span>.</span></span>should<span class="hljs-constructor">RunBackground(<span class="hljs-params">toolUse</span>.<span class="hljs-params">getName</span>()</span>, toolUse.get<span class="hljs-constructor">Input()</span>)) {<br>                String bgId = backgroundTasks.start(toolUse, toolRegistry);<br>                result = <span class="hljs-keyword">new</span> <span class="hljs-constructor">ToolResult(<span class="hljs-string">"[Background task "</span> + <span class="hljs-params">bgId</span> + <span class="hljs-string">" started] ..."</span>)</span>;<br>            } <span class="hljs-keyword">else</span> {<br>                result = execute<span class="hljs-constructor">Tool(<span class="hljs-params">toolUse</span>)</span>;<br>            }<br>            results.add(<span class="hljs-keyword">new</span> <span class="hljs-constructor">ToolResultBlock(<span class="hljs-params">toolUse</span>.<span class="hljs-params">getId</span>()</span>, result.get<span class="hljs-constructor">Content()</span>));<br>        }<br>    }<br>    return results;<br>}<br><br><span class="hljs-keyword">private</span> void inject<span class="hljs-constructor">BackgroundNotifications(List&lt;Message&gt; <span class="hljs-params">messages</span>)</span> {<br>    List&lt;String&gt; notifications = backgroundTasks.collect<span class="hljs-constructor">Notifications()</span>;<br>    <span class="hljs-keyword">if</span> (!notifications.is<span class="hljs-constructor">Empty()</span>) {<br>        StringBuilder sb = <span class="hljs-keyword">new</span> <span class="hljs-constructor">StringBuilder()</span>;<br>        <span class="hljs-keyword">for</span> (String notif : notifications) sb.append(notif).append(<span class="hljs-string">"\n"</span>);<br>        messages.add(<span class="hljs-module-access"><span class="hljs-module"><span class="hljs-identifier">Message</span>.</span></span>user(sb.<span class="hljs-keyword">to</span><span class="hljs-constructor">String()</span>.trim<span class="hljs-literal">()</span>));<br>    }<br>}<br></code></pre></td></tr></tbody></table></figure>
+
+<p><strong>就是在工具调用请求处设置一个入口，如果是后台任务就用异步执行模式，如果不是就使用默认的同步模式。</strong></p>
+<h2 id="S12：Cron-Scheduler"><a href="#S12：Cron-Scheduler" class="headerlink" title="S12：Cron Scheduler"></a>S12：Cron Scheduler</h2><p><strong>我们希望Agent能够 定期自触发，检查某些状态或者什么运维任务。</strong></p>
+<p><strong>这和常见的定时调度器原理相似，与 Agent 核心逻辑关联不大。</strong></p>
+<p><strong>我们希望由Cron表达式驱动的定时调度器，能够让Agent使用注入的Scheduled消息开始任务，并支持持久化。</strong></p>
+<p><strong>秉持“不要重复造轮子”的原则，我们使用Hutool CronUtil 。</strong></p>
+<blockquote>
+<p><strong>schedule_cron(“0 9 * * *“, “检查构建状态”)</strong> <strong>→ CronScheduler.schedule()</strong> <strong>→ Hutool CronUtil 注册定时任务</strong> <strong>→ 到点触发 callback</strong> <strong>→ agentLock 内注入 [Scheduled] 检查构建状态</strong> <strong>→ BackgroundAgentLoop.run()</strong></p>
+</blockquote>
+<figure class="highlight reasonml"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br></pre></td><td class="code"><pre><code class="hljs reasonml">public <span class="hljs-keyword">class</span> CronScheduler {<br>    <span class="hljs-keyword">private</span> final CronStore store;<br>    <span class="hljs-keyword">private</span> final Consumer&lt;CronJob&gt; onFire;<br>    <span class="hljs-keyword">private</span> final Map&lt;String, CronJob&gt; jobs = <span class="hljs-keyword">new</span> ConcurrentHashMap&lt;&gt;<span class="hljs-literal">()</span>;<br><br>    public <span class="hljs-constructor">CronScheduler(CronStore <span class="hljs-params">store</span>, Consumer&lt;CronJob&gt; <span class="hljs-params">onFire</span>)</span> {<br>        this.store = store;<br>        this.onFire = onFire;<br>    }<br><br>    public void start<span class="hljs-literal">()</span> {<br>        <span class="hljs-keyword">for</span> (CronJob job : store.load<span class="hljs-literal">()</span>) {<br>            jobs.put(job.get<span class="hljs-constructor">Id()</span>, job);<br>            <span class="hljs-module-access"><span class="hljs-module"><span class="hljs-identifier">CronUtil</span>.</span></span>schedule(job.get<span class="hljs-constructor">Id()</span>, job.get<span class="hljs-constructor">Cron()</span>, <span class="hljs-keyword">new</span> <span class="hljs-constructor">CronTask(<span class="hljs-params">job</span>.<span class="hljs-params">getId</span>()</span>));<br>        }<br>        <span class="hljs-module-access"><span class="hljs-module"><span class="hljs-identifier">CronUtil</span>.</span></span>set<span class="hljs-constructor">MatchSecond(<span class="hljs-params">false</span>)</span>;<br>        <span class="hljs-module-access"><span class="hljs-module"><span class="hljs-identifier">CronUtil</span>.</span></span>start<span class="hljs-literal">()</span>;<br>    }<br><br>    public String schedule(String cron, String prompt, boolean recurring, boolean durable) {<br>        String err = validate<span class="hljs-constructor">Cron(<span class="hljs-params">cron</span>)</span>;<br>        <span class="hljs-keyword">if</span> (err != null) return <span class="hljs-string">"Error: "</span> + err;<br>        String id = <span class="hljs-string">"cron_"</span> + <span class="hljs-module-access"><span class="hljs-module"><span class="hljs-identifier">Integer</span>.</span></span><span class="hljs-keyword">to</span><span class="hljs-constructor">HexString(ThreadLocalRandom.<span class="hljs-params">current</span>()</span>.next<span class="hljs-constructor">Int(0x1000000)</span>);<br>        CronJob job = <span class="hljs-keyword">new</span> <span class="hljs-constructor">CronJob(<span class="hljs-params">id</span>, <span class="hljs-params">cron</span>, <span class="hljs-params">prompt</span>, <span class="hljs-params">recurring</span>, <span class="hljs-params">durable</span>)</span>;<br>        jobs.put(id, job);<br>        <span class="hljs-module-access"><span class="hljs-module"><span class="hljs-identifier">CronUtil</span>.</span></span>schedule(id, cron, <span class="hljs-keyword">new</span> <span class="hljs-constructor">CronTask(<span class="hljs-params">id</span>)</span>);<br>        <span class="hljs-keyword">if</span> (durable) store.save(<span class="hljs-keyword">new</span> ArrayList&lt;&gt;(jobs.values<span class="hljs-literal">()</span>));<br>        return <span class="hljs-string">"Scheduled "</span> + id + <span class="hljs-string">": "</span> + prompt;<br>    }<br><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">class</span> CronTask implements Task {<br>        public void execute<span class="hljs-literal">()</span> {<br>            CronJob job = jobs.get(jobId);<br>            <span class="hljs-keyword">if</span> (job != null) { onFire.accept(job); }<br>            <span class="hljs-keyword">if</span> (!job.is<span class="hljs-constructor">Recurring()</span>) cancel(jobId);<br>        }<br>    }<br>}<br></code></pre></td></tr></tbody></table></figure>
+
+<p><strong>通过 lambda 把 AgentLoop 注册到 cron 表达式中，到点自动触发。</strong></p>
+<h2 id="S13：Agent-Teams"><a href="#S13：Agent-Teams" class="headerlink" title="S13：Agent Teams"></a>S13：Agent Teams</h2><p><strong>单Agent往往无法并发地解决问题，设置多个同层次</strong>Agent并让他们并行协作干活并互不干扰，成为迫在眉睫的问题。</p>
+<p><strong>设置一个 Lead Agent，让 Lead Agent 通过</strong> <code>spawn_teammate</code> 工具启动队友 <code>daemon</code> 线程。每个队友用自己的 AgentLoop 和独立 messages，通过文件邮箱（<code>.mailboxes/*.jsonl</code>）跟 Lead 通信。</p>
+<p><strong>设计时序：</strong></p>
+<figure class="highlight autohotkey"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs autohotkey"><span class="hljs-title">Lead:</span> spawn_teammate(<span class="hljs-string">"alice"</span>, <span class="hljs-string">"backend developer"</span>, <span class="hljs-string">"创建 schema.sql"</span>)<br>  → `SpawnTeammateTool` 启动 `daemon` 线程，`maxTurns=<span class="hljs-number">10</span>`<br>  → alice 独立 AgentLoop + 独立 messages<br>  → alice 工具集：bash/read_file/write_file/send_message（无 spawn_teammate）<br>  → alice send_message(<span class="hljs-string">"lead"</span>, <span class="hljs-string">"schema.sql 已完成"</span>)<br>  → `MessageBus` 追加 `.mailboxes/lead.jsonl`<br>  → Lead 每轮后自动读取 inbox，注入 &lt;inbox&gt;...&lt;/inbox&gt; 到 history<br></code></pre></td></tr></tbody></table></figure>
+
+<p><strong>代码实现：</strong></p>
+<figure class="highlight livescript"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br></pre></td><td class="code"><pre><code class="hljs livescript">public ToolResult execute(JSONObject input) {<br>    <span class="hljs-built_in">String</span> name = input.getString(<span class="hljs-string">"name"</span>);<br>    <span class="hljs-built_in">String</span> role = input.getString(<span class="hljs-string">"role"</span>);<br>    <span class="hljs-built_in">String</span> prompt = input.getString(<span class="hljs-string">"prompt"</span>);<br>    <span class="hljs-keyword">if</span> (!activeTeammates.add(name)) {<br>        <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> ToolResult(<span class="hljs-string">"Teammate '"</span> + name + <span class="hljs-string">"' already exists"</span>);<br>    }<br>    Thread thread = <span class="hljs-keyword">new</span> Thread<span class="hljs-function"><span class="hljs-params">(() -&gt; runTeammate(name, role, prompt),</span></span><br><span class="hljs-params"><span class="hljs-function">        <span class="hljs-string">"mini-claude-code-teammate-"</span> + name)</span>;</span><br><span class="hljs-function">    <span class="hljs-title">thread</span>.<span class="hljs-title">setDaemon</span><span class="hljs-params">(<span class="hljs-literal">true</span>)</span>;</span><br><span class="hljs-function">    <span class="hljs-title">thread</span>.<span class="hljs-title">start</span><span class="hljs-params">()</span>;</span><br><span class="hljs-function">    <span class="hljs-title">return</span> <span class="hljs-title">new</span> <span class="hljs-title">ToolResult</span><span class="hljs-params">(<span class="hljs-string">"Teammate spawned: "</span> + name)</span>;</span><br><span class="hljs-function">}</span><br><span class="hljs-function"></span><br><span class="hljs-function"><span class="hljs-title">private</span> <span class="hljs-title">void</span> <span class="hljs-title">runTeammate</span><span class="hljs-params">(<span class="hljs-built_in">String</span> name, <span class="hljs-built_in">String</span> role, <span class="hljs-built_in">String</span> prompt)</span> {</span><br><span class="hljs-function">    <span class="hljs-title">ToolRegistry</span> <span class="hljs-title">registry</span> = <span class="hljs-title">new</span> <span class="hljs-title">ToolRegistry</span><span class="hljs-params">()</span></span><br><span class="hljs-function">        .<span class="hljs-title">register</span><span class="hljs-params">(<span class="hljs-keyword">new</span> BashTool(workdir))</span></span><br><span class="hljs-function">        .<span class="hljs-title">register</span><span class="hljs-params">(<span class="hljs-keyword">new</span> ReadFileTool(workdir))</span></span><br><span class="hljs-function">        .<span class="hljs-title">register</span><span class="hljs-params">(<span class="hljs-keyword">new</span> WriteFileTool(workdir))</span></span><br><span class="hljs-function">        .<span class="hljs-title">register</span><span class="hljs-params">(<span class="hljs-keyword">new</span> SendMessageTool(bus, name))</span>;</span><br><span class="hljs-function">    <span class="hljs-title">LlmClient</span> <span class="hljs-title">client</span> = <span class="hljs-title">new</span> <span class="hljs-title">AnthropicLlmClient</span><span class="hljs-params">(config(promptTemplate, name, role))</span>;</span><br><span class="hljs-function">    <span class="hljs-title">AssistantMessage</span> <span class="hljs-title">answer</span> = <span class="hljs-title">runTeammateLoop</span><span class="hljs-params">(name, prompt, client, registry)</span>;</span><br><span class="hljs-function">    <span class="hljs-title">bus</span>.<span class="hljs-title">send</span><span class="hljs-params">(name, <span class="hljs-string">"lead"</span>, extractText(answer), <span class="hljs-string">"result"</span>)</span>;</span><br><span class="hljs-function">    <span class="hljs-title">activeTeammates</span>.<span class="hljs-title">remove</span><span class="hljs-params">(name)</span>;</span><br><span class="hljs-function">}</span><br></code></pre></td></tr></tbody></table></figure>
+
+
+<table>
+<thead>
+<tr>
+<th><strong>维度</strong></th>
+<th><strong>TaskTool</strong></th>
+<th><strong>SpawnTeammateTool</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>执行方式</strong></td>
+<td><strong>同步，阻塞</strong></td>
+<td><strong>异步，</strong><code>daemon</code>线程</td>
+</tr>
+<tr>
+<td><strong>返回值</strong></td>
+<td><strong>子 Agent 摘要</strong></td>
+<td><strong>占位“已启动”</strong></td>
+</tr>
+<tr>
+<td><strong>生命周期</strong></td>
+<td><strong>一次性</strong></td>
+<td><strong>常驻，直到自己结束</strong></td>
+</tr>
+<tr>
+<td><strong>通信</strong></td>
+<td><strong>返回值</strong></td>
+<td><strong>文件邮箱</strong></td>
+</tr>
+<tr>
+<td><strong>工具集</strong></td>
+<td><strong>和父共享</strong></td>
+<td><strong>独立，且不能 spawn</strong></td>
+</tr>
+<tr>
+<td><strong>LLM 客户端</strong></td>
+<td><strong>可能共享</strong></td>
+<td><strong>独立</strong></td>
+</tr>
+<tr>
+<td><strong>system prompt</strong></td>
+<td><strong>继承父</strong></td>
+<td><strong>独立模板 + role</strong></td>
+</tr>
+<tr>
+<td><strong>上下文</strong></td>
+<td><strong>子 Agent 从零开始</strong></td>
+<td><strong>队友长期独立</strong></td>
+</tr>
+<tr>
+<td><strong>执行方式</strong></td>
+<td><strong>串行</strong></td>
+<td><strong>并行</strong></td>
+</tr>
+</tbody></table>
+<h2 id="S14：Agent-交流协议"><a href="#S14：Agent-交流协议" class="headerlink" title="S14：Agent 交流协议"></a>S14：Agent 交流协议</h2><p><strong>凡是涉及到通讯，一般都需要用特定的协议，否则无法应对“这个回复对应哪个请求”等复杂问题。</strong></p>
+<p><strong>需要维护一个Service，对Agent间的每个****交流</strong>进行添加必要的元数据等处理，变为<strong>请求</strong>，用来支持复杂情况。</p>
+<p><strong>如下面的关闭握手协议：</strong></p>
+<blockquote>
+<p><strong>Lead: “alice，任务完成了，可以关闭”</strong> <strong>-&gt; ProtocolService 创建状态：req_001, shutdown, pending</strong> **-&gt; **<code>MessageBus</code> 往 alice 的邮箱写一条 <code>shutdown_request</code>，带 <code>request_id=req_001</code> <strong>-&gt; alice 的空闲循环读到这条消息</strong> <strong>-&gt; alice 通过 ProtocolService 回复 shutdown_response，带 request_id=req_001</strong> <strong>-&gt; Lead 读自己的邮箱，用 req_001 匹配，状态改成 approved</strong> <strong>-&gt; alice 收到批准，退出</strong></p>
+</blockquote>
+<p><strong>询问是必要的，直接关闭线程可能会导致任务进行到一半等问题。</strong></p>
+<p><code>request_id</code>用于解决前文的“哪个回答对应哪个请求”的问题，如下面几个信息：</p>
+<figure class="highlight css"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs css">{"<span class="hljs-selector-tag">from</span>":<span class="hljs-string">"lead"</span>,<span class="hljs-string">"to"</span>:<span class="hljs-string">"alice"</span>,<span class="hljs-string">"type"</span>:<span class="hljs-string">"shutdown_request"</span>,<span class="hljs-string">"request_id"</span>:<span class="hljs-string">"req_001"</span>,...}<br>{"<span class="hljs-selector-tag">from</span>":<span class="hljs-string">"lead"</span>,<span class="hljs-string">"to"</span>:<span class="hljs-string">"alice"</span>,<span class="hljs-string">"type"</span>:<span class="hljs-string">"instruction"</span>,<span class="hljs-string">"request_id"</span>:<span class="hljs-string">"req_002"</span>,...}<br>{"<span class="hljs-selector-tag">from</span>":<span class="hljs-string">"lead"</span>,<span class="hljs-string">"to"</span>:<span class="hljs-string">"alice"</span>,<span class="hljs-string">"type"</span>:<span class="hljs-string">"shutdown_request"</span>,<span class="hljs-string">"request_id"</span>:<span class="hljs-string">"req_003"</span>,...}<br></code></pre></td></tr></tbody></table></figure>
+
+<p><strong>如果是Alice给Lead发回信息</strong></p>
+<p><code>{"from":"alice","to":"lead","type":"ok","request_id":"req_001",...}</code></p>
+<p><strong>就因为</strong> <code>req_001</code>对上了所以Lead知道这是对req001的回复。</p>
+<p><strong>随后Alice会在完成手头任务后安全退出，所以这是Lead“通知”而非“询问”</strong></p>
+<p><strong>计划审批协议应该是：</strong></p>
+<figure class="highlight autohotkey"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs autohotkey">Lead request_plan(<span class="hljs-string">"bob"</span>, <span class="hljs-string">"重构认证模块"</span>)<br>  → bob submit_plan(<span class="hljs-string">"将分三步重构..."</span>)<br>  → `plan_approval_request` 写入 Lead inbox（`request_id=req_002`）<br>  → Lead review_plan(req_002, <span class="hljs-literal">true</span>, <span class="hljs-string">"方案批准"</span>)<br>  → `plan_approval_response` 写回 bob inbox<br></code></pre></td></tr></tbody></table></figure>
+
+<p><strong>Service 代码实现：</strong></p>
+<figure class="highlight pf"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br></pre></td><td class="code"><pre><code class="hljs pf">public class ProtocolService {<br>    private final Map<span class="hljs-variable">&lt;String, ProtocolState&gt;</span> pending = new ConcurrentHashMap<span class="hljs-variable">&lt;&gt;</span>();<br>    private final AtomicInteger requestCounter = new AtomicInteger(<span class="hljs-number">1</span>);<br><br>    public ProtocolState createRequest(String type, String target, String payload) {<br>        String requestId = <span class="hljs-string">"req_"</span> + requestCounter.getAndIncrement();<br>        ProtocolState <span class="hljs-keyword">state</span> = new ProtocolState(requestId, type, <span class="hljs-string">"lead"</span>, target, <span class="hljs-string">"pending"</span>, payload);<br>        pending.put(requestId, <span class="hljs-keyword">state</span>);<br>        return <span class="hljs-keyword">state</span>;<br>    }<br><br>    public ProtocolState <span class="hljs-built_in">match</span>Response(String requestId, String status, String payload) {<br>        ProtocolState <span class="hljs-keyword">state</span> = pending.get(requestId);<br>        if (<span class="hljs-keyword">state</span> != null) {<br>            <span class="hljs-keyword">state</span>.<span class="hljs-built_in">set</span>Status(status);<br>            <span class="hljs-keyword">state</span>.<span class="hljs-built_in">set</span>Payload(payload);<br>        }<br>        return <span class="hljs-keyword">state</span>;<br>    }<br><br>    public void handleTeammateProtocolMessage(TeamMessage msg, Consumer<span class="hljs-variable">&lt;TeamMessage&gt;</span> replyFn) {<br>        if (<span class="hljs-string">"shutdown_request"</span>.equals(msg.getType())) {<br>            replyFn.accept(new TeamMessage(msg.getTo(), msg.getFrom(),<br>                <span class="hljs-string">"shutdown_response"</span>, <span class="hljs-string">"acknowledged"</span>, msg.getMetadata().get(<span class="hljs-string">"request_id"</span>)));<br>        }<br>    }<br>}<br></code></pre></td></tr></tbody></table></figure>
+
+<p><strong>还有一个Shutdown工具：</strong></p>
+<figure class="highlight pf"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs pf">public ToolResult execute(JSONObject input) {<br>    String teammate = input.getString(<span class="hljs-string">"teammate"</span>);<br>    String reason = input.getString(<span class="hljs-string">"reason"</span>);<br>    ProtocolState <span class="hljs-keyword">state</span> = protocolService.createRequest(<span class="hljs-string">"shutdown"</span>, teammate, reason);<br>    messageBus.send(new TeamMessage(<span class="hljs-string">"lead"</span>, teammate, <span class="hljs-string">"shutdown_request"</span>, reason,<br>        Map.of(<span class="hljs-string">"request_id"</span>, <span class="hljs-keyword">state</span>.getRequestId())));<br>    return new ToolResult(<span class="hljs-string">"[Shutdown requested] request_id="</span> + <span class="hljs-keyword">state</span>.getRequestId());<br>}<br></code></pre></td></tr></tbody></table></figure>
+
+<h2 id="S15：自主性-Agent"><a href="#S15：自主性-Agent" class="headerlink" title="S15：自主性 Agent"></a>S15：自主性 Agent</h2><p><strong>S14 队友依靠轮询等待消息，这意味着 Lead 没有指派任务就会处于空闲。所以我们希望队友能够自动从 Pending 任务名单上拉取任务主动做。</strong></p>
+<p><strong>队友 idle(待命状态) 时不再只等消息，而是每 5 秒扫一次</strong> <code>.tasks/</code> 看板，找到 pending、无 owner、依赖已完成的任务后自动 claim 并开始工作。60 秒没活干就退出。</p>
+<p><strong>这意味着Lead可以不必逐个指派任务到具体的队员，而是提交到任务板，等待队员自己抓取。</strong></p>
+<p><strong>时序举例：</strong></p>
+<figure class="highlight reasonml"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><code class="hljs reasonml">Lead create<span class="hljs-constructor">_task(<span class="hljs-string">"创建 schema.sql"</span>, <span class="hljs-params">blockedBy</span>=[])</span><br>Lead create<span class="hljs-constructor">_task(<span class="hljs-string">"创建 API"</span>, <span class="hljs-params">blockedBy</span>=[<span class="hljs-string">"task_schema"</span>])</span><br>Lead spawn<span class="hljs-constructor">_teammate(<span class="hljs-string">"alice"</span>, <span class="hljs-string">"backend"</span>, <span class="hljs-params">autonomous</span>=<span class="hljs-params">true</span>)</span><br>Lead spawn<span class="hljs-constructor">_teammate(<span class="hljs-string">"bob"</span>, <span class="hljs-string">"fullstack"</span>, <span class="hljs-params">autonomous</span>=<span class="hljs-params">true</span>)</span><br><br>alice:<br>  → WORK 阶段完成初始上下文<br>  → IDLE：每 <span class="hljs-number">5</span> 秒 poll<br>      先检查 inbox（协议消息优先）<br>      再 `scan<span class="hljs-constructor">UnclaimedTasks()</span>` → 找到 <span class="hljs-string">"创建 schema.sql"</span> → `claim<span class="hljs-constructor">Task(<span class="hljs-params">taskId</span>, <span class="hljs-string">"alice"</span>)</span>`<br>      → 注入 &lt;auto-claimed&gt;task: 创建 schema.sql&lt;/auto-claimed&gt;<br>      → 回到 WORK 执行<br>      → 完成后 claim 下一个未锁定任务<br>  → <span class="hljs-number">60</span> 秒无 inbox 且无任务 → 退出<br><br>bob:<br>  → 同时运行，但 <span class="hljs-string">"创建 API"</span> 依赖 schema → blocked → 不会认领<br>  → alice 完成 schema 后 → complete_task 报告 Unblocked: <span class="hljs-string">"创建 API"</span><br>  → bob 下轮 `scanUnclaimedTasks` → 找到 <span class="hljs-string">"创建 API"</span> → claim → 执行<br></code></pre></td></tr></tbody></table></figure>
+
+<figure class="highlight kotlin"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br></pre></td><td class="code"><pre><code class="hljs kotlin"><span class="hljs-keyword">private</span> String idleUntilWork(String teammateName, TaskService taskService, MessageBus bus) {<br>    long idleStart = System.currentTimeMillis();<br>    <span class="hljs-keyword">while</span> (System.currentTimeMillis() - idleStart &lt; <span class="hljs-number">60_000</span>) {<br>        List&lt;TeamMessage&gt; inbox = bus.readInbox(teammateName);<br>        <span class="hljs-keyword">for</span> (TeamMessage msg : inbox) {<br>            <span class="hljs-keyword">if</span> (<span class="hljs-string">"shutdown_request"</span>.equals(msg.getType())) {<br>                bus.send(new TeamMessage(teammateName, <span class="hljs-string">"lead"</span>, <span class="hljs-string">"shutdown_response"</span>,<br>                    <span class="hljs-string">"ack"</span>, msg.getMetadata().<span class="hljs-keyword">get</span>(<span class="hljs-string">"request_id"</span>)));<br>                <span class="hljs-keyword">return</span> <span class="hljs-literal">null</span>;<br>            }<br>            <span class="hljs-keyword">return</span> msg.getContent();<br>        }<br><br>        List&lt;TaskRecord&gt; unclaimed = taskService.scanUnclaimedTasks();<br>        <span class="hljs-keyword">if</span> (!unclaimed.isEmpty()) {<br>            TaskRecord task = unclaimed.<span class="hljs-keyword">get</span>(<span class="hljs-number">0</span>);<br>            taskService.claimTask(task.getId(), teammateName);<br>            <span class="hljs-keyword">return</span> <span class="hljs-string">"&lt;auto-claimed&gt;task: "</span> + task.getSubject() + <span class="hljs-string">"&lt;/auto-claimed&gt;"</span>;<br>        }<br><br>        <span class="hljs-keyword">try</span> { Thread.sleep(<span class="hljs-number">5000</span>); } <span class="hljs-keyword">catch</span> (InterruptedException e) { <span class="hljs-keyword">break</span>; }<br>    }<br>    <span class="hljs-keyword">return</span> <span class="hljs-literal">null</span>;<br>}<br></code></pre></td></tr></tbody></table></figure>
+
+<h2 id="S16：MCP-Plugin"><a href="#S16：MCP-Plugin" class="headerlink" title="S16：MCP Plugin"></a>S16：MCP Plugin</h2><p><strong>工具目前都是写死的，我们希望能设置一个服务器，LLM连接上后就能够使用一系列工具套件，且LLM能够自主动态地更新工具套件。</strong></p>
+<p><strong>通过</strong> <code>connect_mcp</code> 工具连接外部 MCP Server，发现并注册其工具。工具池每轮动态重组，连接新 Server 后下一轮即可调用其工具。使用 mock server 演示，不依赖真实 MCP 服务。</p>
+<p><strong>新增天气查询工具举例：</strong></p>
+<figure class="highlight nim"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><code class="hljs nim"><span class="hljs-type">Turn</span> <span class="hljs-number">1</span>: model → connect_mcp(<span class="hljs-string">"weather"</span>)<br>        → <span class="hljs-type">McpManager</span>.connect(<span class="hljs-string">"weather"</span>)<br>        → 调用 <span class="hljs-type">McpClient</span>.getTools() → 发现 get_current_weather<br>        → 注册到 <span class="hljs-type">McpManager</span><br>        → tool_result: <span class="hljs-string">"Connected to weather. Tools: mcp__weather__get_current_weather (readOnly)"</span><br><br><span class="hljs-type">Turn</span> <span class="hljs-number">2</span>: <span class="hljs-type">McpToolPool</span>.assemble()<br>        → builtin tools: bash/read_file/write_file<br>        → + connect_mcp<br>        → + mcp__weather__get_current_weather（新连接的工具自动出现）<br>        → <span class="hljs-type">ToolRegistry</span><br><br>        model → mcp__weather__get_current_weather({<span class="hljs-string">"city"</span>:<span class="hljs-string">"Shanghai"</span>})<br>        → <span class="hljs-type">McpTool</span> 适配器 → <span class="hljs-type">McpClient</span>.callTool(<span class="hljs-string">"get_current_weather"</span>, <span class="hljs-meta">{...}</span>)<br>        → 返回 mock 天气数据<br></code></pre></td></tr></tbody></table></figure>
+
+<p><strong>MCP 池子代码实现：</strong></p>
+<figure class="highlight reasonml"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br></pre></td><td class="code"><pre><code class="hljs reasonml">public <span class="hljs-keyword">class</span> McpToolPool {<br>    <span class="hljs-keyword">private</span> final List&lt;Tool&gt; builtinTools;<br>    <span class="hljs-keyword">private</span> final McpManager mcpManager;<br><br>    public ToolRegistry assemble<span class="hljs-literal">()</span> {<br>        ToolRegistry registry = <span class="hljs-keyword">new</span> <span class="hljs-constructor">ToolRegistry()</span>;<br>        <span class="hljs-comment">// 1. 注册内置工具</span><br>        <span class="hljs-keyword">for</span> (Tool tool : builtinTools) {<br>            registry.register(tool);<br>        }<br>        <span class="hljs-comment">// 2. 注册 connect_mcp</span><br>        registry.register(<span class="hljs-keyword">new</span> <span class="hljs-constructor">ConnectMcpTool(<span class="hljs-params">mcpManager</span>)</span>);<br>        <span class="hljs-comment">// 3. 注册所有已连接 MCP Server 的工具</span><br>        <span class="hljs-keyword">for</span> (Map.Entry&lt;String, McpClient&gt; entry : mcpManager.get<span class="hljs-constructor">ConnectedServers()</span>.entry<span class="hljs-constructor">Set()</span>) {<br>            String serverName = entry.get<span class="hljs-constructor">Key()</span>;<br>            McpClient client = entry.get<span class="hljs-constructor">Value()</span>;  <span class="hljs-comment">//将键值对拆分成两个变量</span><br>            <span class="hljs-keyword">for</span> (McpToolDefinition def : client.get<span class="hljs-constructor">Tools()</span>) {  <span class="hljs-comment">//遍历服务器的工具并注册到本地的registry</span><br>                String fullName = <span class="hljs-module-access"><span class="hljs-module"><span class="hljs-identifier">McpToolName</span>.</span></span><span class="hljs-keyword">of</span>(serverName, def.get<span class="hljs-constructor">Name()</span>);<br>                registry.register(<span class="hljs-keyword">new</span> <span class="hljs-constructor">McpTool(<span class="hljs-params">fullName</span>, <span class="hljs-params">def</span>, <span class="hljs-params">client</span>)</span>);<br>            }<br>        }<br>        return registry;<br>    }<br>}<br></code></pre></td></tr></tbody></table></figure>
+
+<p><strong>还有每轮重组的动态工具池：</strong></p>
+<figure class="highlight lisp"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><code class="hljs lisp">for (<span class="hljs-name">int</span> turn = <span class="hljs-number">0</span><span class="hljs-comment">; turn &lt; maxTurns; turn++) {</span><br>    ToolRegistry registry = toolPool.assemble()<span class="hljs-comment">;</span><br><br>    AssistantMessage msg = llmClient.chat(<span class="hljs-name">systemPrompt</span>, history, registry.definitions())<span class="hljs-comment">;</span><br>    history.add(<span class="hljs-name">msg</span>.toMessage())<span class="hljs-comment">;</span><br><br>    for (<span class="hljs-name">ToolUseBlock</span> toolUse : msg.getToolUses()) {<br>        Tool tool = registry.find(<span class="hljs-name">toolUse</span>.getName())<span class="hljs-comment">;</span><br>        if (<span class="hljs-name">tool</span> != null) {<br>            ToolResult result = tool.execute(<span class="hljs-name">toolUse</span>.getInput())<span class="hljs-comment">;</span><br>            history.add(<span class="hljs-name">Message</span>.toolResult(<span class="hljs-name">toolUse</span>.getId(), result.getContent()))<span class="hljs-comment">;</span><br>        }<br>    }<br>}<br></code></pre></td></tr></tbody></table></figure>
+
+<p><strong>MCP Mock 举例：</strong></p>
+<figure class="highlight typescript"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br></pre></td><td class="code"><pre><code class="hljs typescript"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">MockMcpServers</span> {<br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-title class_">McpClient</span> <span class="hljs-title function_">createTimeServer</span>(<span class="hljs-params"></span>) {<br>        <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">McpClient</span>() {<br>            <span class="hljs-keyword">public</span> <span class="hljs-title class_">List</span>&lt;<span class="hljs-title class_">McpToolDefinition</span>&gt; <span class="hljs-title function_">getTools</span>(<span class="hljs-params"></span>) {<br>                <span class="hljs-keyword">return</span> <span class="hljs-title class_">List</span>.<span class="hljs-title function_">of</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">McpToolDefinition</span>(<br>                    <span class="hljs-string">"get_current_time"</span>, <span class="hljs-string">"Returns the current time"</span>, ..., <span class="hljs-literal">true</span>));<br>            }<br>            <span class="hljs-keyword">public</span> <span class="hljs-title class_">String</span> <span class="hljs-title function_">callTool</span>(<span class="hljs-params"><span class="hljs-built_in">String</span> name, JSONObject args</span>) {<br>                <span class="hljs-keyword">return</span> <span class="hljs-title class_">LocalDateTime</span>.<span class="hljs-title function_">now</span>().<span class="hljs-title function_">toString</span>();<br>            }<br>        };<br>    }<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-title class_">McpClient</span> <span class="hljs-title function_">createWeatherServer</span>(<span class="hljs-params"></span>) {<br>        <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">McpClient</span>() {<br>            <span class="hljs-keyword">public</span> <span class="hljs-title class_">List</span>&lt;<span class="hljs-title class_">McpToolDefinition</span>&gt; <span class="hljs-title function_">getTools</span>(<span class="hljs-params"></span>) {<br>                <span class="hljs-keyword">return</span> <span class="hljs-title class_">List</span>.<span class="hljs-title function_">of</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">McpToolDefinition</span>(<br>                    <span class="hljs-string">"get_current_weather"</span>, <span class="hljs-string">"Returns weather for a city"</span>, ..., <span class="hljs-literal">true</span>));<br>            }<br>            <span class="hljs-keyword">public</span> <span class="hljs-title class_">String</span> <span class="hljs-title function_">callTool</span>(<span class="hljs-params"><span class="hljs-built_in">String</span> name, JSONObject args</span>) {<br>                <span class="hljs-title class_">String</span> city = args.<span class="hljs-title function_">getString</span>(<span class="hljs-string">"city"</span>);<br>                <span class="hljs-keyword">return</span> city + <span class="hljs-string">": 22°C, partly cloudy (mock)"</span>;<br>            }<br>        };<br>    }<br>}<br></code></pre></td></tr></tbody></table></figure>
+
+<h2 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h2><p><strong>到这里，16 步走完了。我们从一个只有 bash 工具的最小 ReAct 循环出发，逐步应对了每一次”够用了吗？不够”的拷问：</strong></p>
+<ul>
+<li><strong>S1 → S2</strong>：循环里写死了 <code>Map&lt;String, Tool&gt;</code>，加个工具就得改主循环 → 抽 <code>ToolRegistry</code></li>
+<li><strong>S2 → S3</strong>：工具能随便写文件、执行任何 bash 命令 → 加 <code>PermissionManager</code> 三层拦截</li>
+<li><strong>S3 → S4</strong>：权限、日志、统计散落在循环里，每加一个横切能力就得改主循环 → 用 <code>HookManager</code> 统一注册事件回调</li>
+<li><strong>S4 → S5</strong>：模型边做边忘 → 把”做计划”本身做成一个工具 <code>todo_write</code></li>
+<li><strong>S5 → S6</strong>：单个 Agent 的上下文被复杂任务塞满 → 派 <code>TaskTool</code> 拉起干净上下文的子 Agent</li>
+<li><strong>S6 → S7</strong>：常用流程每次都要模型从零生成 → <code>SkillRegistry</code> 按需加载预置规范</li>
+<li><strong>S7 → S8</strong>：上下文终究有上限 → 四层渐进式压缩</li>
+<li><strong>S8 → S9</strong>：压缩会丢细节，但是用户偏好不能丢 → <code>.memory/</code> 持久化 Markdown 记忆</li>
+<li><strong>S9 → S10</strong>：内存里的 Todo 会话结束就没了 → <code>.tasks/</code> 持久化任务图 + 依赖检查</li>
+<li><strong>S10 → S11</strong>：<code>npm install</code> 跑 45 秒期间 Agent 闲着 → <code>daemon</code> 线程后台执行 + 通知注入</li>
+<li><strong>S11 → S12</strong>：Agent 只能被用户触发 → cron 定时自触发</li>
+<li><strong>S12 → S13</strong>：单 Agent 干不过来了 → <code>spawn_teammate</code> 拉平行队友，文件邮箱通信</li>
+<li><strong>S13 → S14</strong>：多 Agent 通信需要可靠的请求-响应配对 → <code>ProtocolService</code> 用 <code>request_id</code> 关联</li>
+<li><strong>S14 → S15</strong>：队友只轮询等待，Lead 不指派就闲 → 看板模式，队友自主 claim 任务</li>
+<li><strong>S15 → S16</strong>：工具集合写死在代码里 → <code>McpToolPool</code> 动态接入外部 MCP Server</li>
+</ul>
+<p><strong>这条演进路径的核心模式始终没变：遇到具体问题 → 抽象出统一接口 → 让扩展点跟核心循环解耦</strong>。每一步的代码量都不大，但合在一起就构成了一个能处理真实工程场景的完整 Agent。</p>
+<p>值得一提的是，本文仅仅是完成了最小可行性Agent的搭建，而忽略了工程中的复杂问题，ClaudeCode作为一个 成熟的商业软件还是有很多可以考究的细节躲藏在<strong>闭源的高墙</strong>后。</p>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/AI%E4%B8%8E%E5%B7%A5%E5%85%B7/" class="category-chain-item">AI与工具</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/Agent/">#Agent</a>
+      
+        <a href="/tags/LLM/">#LLM</a>
+      
+        <a href="/tags/mini-claude-code/">#mini-claude-code</a>
+      
+    </div>
+  
+</div>
+
+
+              
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/posts/my_birthday/" title="我的21岁生日">
+                        <span class="hidden-mobile">我的21岁生日</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+  <article id="comments" data-lazyload>
+    
+  <div id="waline"></div>
+  <script type="text/javascript">
+    Fluid.utils.loadComments('#waline', function() {
+      Fluid.utils.createCssLink('https://lib.baomitu.com/waline/2.5.1/waline.min.css')
+      Fluid.utils.createScript('https://lib.baomitu.com/waline/2.5.1/waline.min.js', function() {
+        var options = Object.assign(
+          {"serverURL":"https://comment.willmo.top","path":"window.location.pathname","meta":["nick","mail","link"],"requiredMeta":["nick"],"lang":"zh-CN","emoji":["https://unpkg.com/@waline/emojis@1.1.0/qq"],"dark":"html[data-user-color-scheme=\"dark\"]","wordLimit":0,"pageSize":10},
+          {
+            el: '#waline',
+            path: window.location.pathname
+          }
+        )
+        Waline.init(options);
+        Fluid.utils.waitElementVisible('#waline .vcontent', () => {
+          var imgSelector = '#waline .vcontent img:not(.vemoji)';
+          Fluid.plugins.imageCaption(imgSelector);
+          Fluid.plugins.fancyBox(imgSelector);
+        })
+      });
+    });
+  </script>
+  <noscript>Please enable JavaScript to view the comments</noscript>
+
+
+  </article>
+
+
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header"><i class="iconfont icon-list"></i>&nbsp;目录</p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+  
+  
+
+
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h2 class="modal-title w-100 font-weight-bold">搜索</h2>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <div style="font-size: 0.85rem"> <span id="timeDate">载入天数...</span> <span id="times">载入时分秒...</span> <script src="/js/duration.js"></script> </div> 
+    </div>
+  
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.0/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.18.2/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    window.tocbot.init(Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc));
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.10/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/4.3.1/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  
+      <script>
+        if (!window.MathJax) {
+          window.MathJax = {
+            tex    : {
+              inlineMath: { '[+]': [['$', '$']] }
+            },
+            loader : {
+              load: ['ui/lazy']
+            },
+            options: {
+              renderActions: {
+                insertedScript: [200, () => {
+                  document.querySelectorAll('mjx-container').forEach(node => {
+                    let target = node.parentNode;
+                    if (target.nodeName.toLowerCase() === 'li') {
+                      target.parentNode.classList.add('has-jax');
+                    }
+                  });
+                }, '', false]
+              }
+            }
+          };
+        } else {
+          MathJax.startup.document.state(0);
+          MathJax.texReset();
+          MathJax.typeset();
+          MathJax.typesetPromise();
+        }
+
+        Fluid.events.registerRefreshCallback(function() {
+          if ('MathJax' in window && MathJax.startup.document && typeof MathJax.startup.document.state === 'function') {
+            MathJax.startup.document.state(0);
+            MathJax.texReset();
+            MathJax.typeset();
+            MathJax.typesetPromise();
+          }
+        });
+      </script>
+    
+
+  <script  src="https://lib.baomitu.com/mathjax/3.2.1/es5/tex-mml-chtml.js" ></script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+<!-- hexo injector body_end start --><script src="/js/backgroundize.js"></script>
+  <link rel="stylesheet" href="/styles/backgroundize.css" />
+  <!-- hexo injector body_end end --></body>
+</html>
